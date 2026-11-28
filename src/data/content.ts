@@ -228,6 +228,9 @@ export const products = [
   { id: 'savings', name: 'Neo Savings', blurb: "Earn one of Canada's strongest savings rates.", art: 'goals' },
 ] as const;
 
+/** Whole dollars without cents ("$130"), otherwise the full amount ("$12.50"). */
+export const cash = (n: number) => (Number.isInteger(n) ? `$${n.toLocaleString('en-CA')}` : money(n));
+
 export const money = (n: number, opts: { sign?: boolean } = {}) => {
   const s = Math.abs(n).toLocaleString('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2 }).replace('CA', '');
   if (opts.sign) return (n >= 0 ? '+' : '-') + s;

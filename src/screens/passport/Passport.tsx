@@ -4,6 +4,7 @@ import { daysToLease, leaseMonths, plans, stampDefs } from '../../data/content';
 import { level, nowStep, type NowAction } from '../../state/passport';
 import { Onboarding } from './Onboarding';
 import { Timeline } from './Timeline';
+import { useOpenStatement } from './Statement';
 
 /** Passport tab: onboarding until started, then Passport home. */
 export function Passport() {
@@ -14,6 +15,7 @@ export function Passport() {
 
 function PassportHome() {
   const { state, showToast, push } = useDemo();
+  const openStatement = useOpenStatement();
   const lease = leaseMonths.find((m) => m.id === state.leaseMonth)!;
   const days = daysToLease(lease.id, state.monthIndex);
   const now = nowStep(state);
@@ -23,6 +25,7 @@ function PassportHome() {
   // Flows arrive in later sections; until then the button says where it is built
   const run = (a: NowAction) => {
     if (a === 'openCard') return push('openCard');
+    if (a === 'statement') return openStatement();
     const where: Record<NowAction, string> = { openCard: 'B4', statement: 'B5', renter: 'B7', none: '' };
     if (a !== 'none') showToast(`Built in section ${where[a]}`);
   };

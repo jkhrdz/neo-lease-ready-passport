@@ -101,6 +101,40 @@ button {
   animation: fade-in 160ms ease-out both;
 }
 
+/* "What if" slider */
+input[type='range'].what-if {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+}
+input[type='range'].what-if::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-card2);
+}
+input[type='range'].what-if::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-card2);
+}
+input[type='range'].what-if::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 26px;
+  width: 26px;
+  margin-top: -10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+input[type='range'].what-if::-moz-range-thumb {
+  height: 26px;
+  width: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+}
+
 /* Celebration: stamp lands, content rises, confetti falls once */
 @keyframes stamp-press {
   0% {

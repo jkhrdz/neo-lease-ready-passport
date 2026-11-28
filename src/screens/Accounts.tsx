@@ -1,8 +1,9 @@
-import { ArrowLeftRight, ArrowUp, ChevronRight, Plus, Search, Send, Sparkles, User } from 'lucide-react';
+import { ArrowLeftRight, ArrowUp, BellRing, ChevronRight, Plus, Search, Send, Sparkles, User } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
 import { chequing, money, persona, plans, products, securedCard } from '../data/content';
 import { chequingTxns } from '../state/demo';
 import { MiniCard, ProductArt } from '../components/Art';
+import { useOpenStatement } from './passport/Statement';
 import { TxnRow } from '../components/TxnRow';
 
 /** Shared top row on Accounts: rewards cash pill and profile button. */
@@ -33,6 +34,7 @@ const ACTIONS = [
 export function Accounts() {
   const { state, push } = useDemo();
   const notInDemo = useNotInDemo();
+  const openStatement = useOpenStatement();
 
   return (
     <div className="pb-4">
@@ -42,6 +44,24 @@ export function Accounts() {
         <h1 className="text-[24px] font-semibold text-[#e2e2e2]">Welcome, {persona.firstName}</h1>
         <p className="mt-1 text-[15.5px]">Glad you&rsquo;re here. Let&rsquo;s find your next move.</p>
       </div>
+
+      {/* Statement-day notification, until the first statement is reported */}
+      {state.card && !state.stamps.includes(4) && (
+        <button
+          type="button"
+          onClick={openStatement}
+          className="animate-fade-in mx-[16px] mt-5 flex w-[calc(100%-32px)] items-center gap-3 rounded-2xl border border-now/50 bg-now/10 px-4 py-3.5 text-left"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-now/20 text-now">
+            <BellRing size={20} />
+          </span>
+          <span className="flex-1">
+            <span className="block text-[15px] font-medium">Your statement closes in 3 days</span>
+            <span className="block text-[13.5px] text-muted">Check your card use before it closes</span>
+          </span>
+          <ChevronRight size={20} className="text-muted" />
+        </button>
+      )}
 
       {/* Quick actions */}
       <div className="grid grid-cols-4 gap-2.5 px-[16px] pt-7">
@@ -84,7 +104,7 @@ export function Accounts() {
       {state.card && (
         <button
           type="button"
-          onClick={notInDemo}
+          onClick={openStatement}
           className="animate-fade-in mx-[16px] mt-2.5 flex w-[calc(100%-32px)] items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2"
         >
           <span className="flex w-[78px] shrink-0 items-center justify-center bg-[#3a3a3a]">

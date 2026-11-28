@@ -26,6 +26,7 @@ export type DemoState = {
   monthIndex: number; // months since sign-up
   trials: Trial[];
   card: Card | null;
+  statementPaid: number | null; // amount paid from the statement alert
   celebrate: number[]; // stamp ids waiting for a celebration screen (cleared on reload)
 };
 
@@ -41,14 +42,32 @@ export const initialState: DemoState = {
   monthIndex: 0,
   trials: [],
   card: null,
+  statementPaid: null,
   celebrate: [],
 };
+
+/** Card use the student reaches before their first statement (case: 70%). */
+export const STATEMENT_USE = 0.7;
+
+/**
+ * Statement alert numbers. Pays down to a round balance just under 30% of the limit.
+ * $300 limit: balance $210 (70%), pay $130, reports $80 (27%).
+ */
+export function statementPlan(limit: number) {
+  const balance = Math.round(limit * STATEMENT_USE);
+  const leave = Math.floor((limit * 0.27) / 5) * 5;
+  return { balance, pay: balance - leave, leave };
+}
+
+export const pct = (balance: number, limit: number) => Math.round((balance / limit) * 100);
 
 export type Action =
   | { type: 'setTab'; tab: Tab }
   | { type: 'setStudent'; value: boolean }
   | { type: 'startPassport'; leaseMonth: LeaseMonth }
   | { type: 'openCard'; deposit: number; autopay: boolean }
+  | { type: 'statementDue' }
+  | { type: 'payStatement'; amount: number }
   | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
@@ -84,6 +103,23 @@ export function reducer(state: DemoState, action: Action): DemoState {
         // Student Build includes a $300 Neo Advance, so that trial is no longer needed
         trials: state.trials.filter((t) => t.id !== trialDefs.advance300.id),
         celebrate: [...state.celebrate, 3],
+      };
+    }
+    case 'statementDue': {
+      // A few weeks after opening, the card has been used for everyday purchases
+      if (!state.card || state.stamps.includes(4) || state.card.balance > 0) return state;
+      return { ...state, card: { ...state.card, balance: statementPlan(state.card.limit).balance } };
+    }
+    case 'payStatement': {
+      if (!state.card || state.stamps.includes(4)) return state;
+      const amount = Math.min(action.amount, state.card.balance);
+      return {
+        ...state,
+        card: { ...state.card, balance: Math.round((state.card.balance - amount) * 100) / 100 },
+        chequingBalance: Math.round((state.chequingBalance - amount) * 100) / 100,
+        statementPaid: amount,
+        stamps: addStamp(state.stamps, 4),
+        celebrate: [...state.celebrate, 4],
       };
     }
     case 'dismissCelebration':
