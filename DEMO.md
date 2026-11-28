@@ -1,5 +1,7 @@
 # Lease Ready Passport demo: test guide and stage script
 
+**Live demo:** https://neo-lease-ready-passport.vercel.app
+
 ## Before you start
 
 - **Laptop:** open the demo link in Chrome, full screen (F11). The phone frame scales itself to fit.

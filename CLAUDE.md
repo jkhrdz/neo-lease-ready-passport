@@ -23,7 +23,7 @@ Clickable demo (MVP) for WFN's Technology Consulting Competition (TCC) 2026 at I
 - No backend, no router, no animation library. All data mocked; demo state in localStorage (try/catch, versioned key).
 - 390 x 844 phone frame centred on desktop (auto-scaled to fit), full-screen on a real phone (viewport under 500px wide).
 - Ask before adding any other dependency.
-- Deploy to Vercel (`npx vercel --prod`).
+- Deploy to Vercel (`npx vercel --prod`). Live at https://neo-lease-ready-passport.vercel.app (production domain is public; per-deployment URLs are behind Vercel sign-in).
 
 ## The case in brief
 
