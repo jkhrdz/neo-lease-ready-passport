@@ -10,13 +10,14 @@ import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
 import { Rewards } from './screens/Rewards';
+import { Payments } from './screens/Payments';
 
 const TABS: Record<Tab, () => React.ReactNode> = {
   accounts: () => <Accounts />,
   insights: () => <Insights />,
   passport: () => <Placeholder title="Passport" section="B1" />,
   rewards: () => <Rewards />,
-  payments: () => <Placeholder title="Payments" section="A5" />,
+  payments: () => <Payments />,
 };
 
 const SCREENS: Record<Screen, () => React.ReactNode> = {

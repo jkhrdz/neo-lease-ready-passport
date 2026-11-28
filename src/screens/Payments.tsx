@@ -1,0 +1,103 @@
+import { ArrowDownToLine, ArrowLeftRight, Bus, ChevronRight, Info, Plus, Receipt, Send, Smartphone, type LucideIcon } from 'lucide-react';
+import { useNotInDemo } from '../state/DemoContext';
+import { essentialsFees, money, payees, persona, transactions, upcomingBills } from '../data/content';
+import { TxnRow } from '../components/TxnRow';
+
+const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
+  { label: 'Send e-Transfer', sub: 'To anyone in Canada', Icon: Send },
+  { label: 'Pay bills', sub: 'Phone, transit and more', Icon: Receipt },
+  { label: 'Deposit', sub: 'Cheques and direct deposit', Icon: ArrowDownToLine },
+  { label: 'Transfer', sub: 'Between your accounts', Icon: ArrowLeftRight },
+];
+
+const BILL_ICONS: Record<'transit' | 'phone', LucideIcon> = { transit: Bus, phone: Smartphone };
+
+export function Payments() {
+  const notInDemo = useNotInDemo();
+  const recent = transactions.filter((t) => t.kind === 'transfer' || t.kind === 'phone' || t.kind === 'transit');
+
+  return (
+    <div className="pb-4">
+      <h1 className="px-5 pb-1 pt-4 text-[28px] font-semibold tracking-tight">Payments</h1>
+
+      {/* Main actions */}
+      <div className="grid grid-cols-2 gap-3 px-[16px] pt-4">
+        {ACTIONS.map(({ label, sub, Icon }) => (
+          <button key={label} type="button" onClick={notInDemo} className="flex flex-col items-start rounded-2xl bg-card px-4 pb-4 pt-4 text-left active:bg-card2">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-soft">
+              <Icon size={21} strokeWidth={2.2} />
+            </span>
+            <span className="mt-3 text-[15.5px] font-medium">{label}</span>
+            <span className="mt-0.5 text-[13px] leading-snug text-muted">{sub}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Upcoming fee notice (case: Essentials, from Jan 1, 2027) */}
+      <div className="mx-[16px] mt-4 flex gap-3 rounded-2xl bg-[#4b5b61] px-4 py-3.5">
+        <Info size={20} className="mt-0.5 shrink-0" />
+        <div className="text-[14.5px] leading-snug">
+          From {essentialsFees.startDate}, e-Transfers on the {persona.plan} plan cost ${essentialsFees.eTransfer} each.
+          <button type="button" onClick={notInDemo} className="mt-1.5 flex items-center gap-0.5 font-medium text-white underline underline-offset-2">
+            Compare plans
+          </button>
+        </div>
+      </div>
+
+      {/* Send again */}
+      <div className="mt-7 flex items-baseline justify-between px-5">
+        <h2 className="text-[18px] font-medium">Send again</h2>
+        <button type="button" onClick={notInDemo} className="text-[15px] text-link">
+          See all
+        </button>
+      </div>
+      <div className="no-scrollbar mt-3 flex gap-4 overflow-x-auto px-5 pb-1">
+        <button type="button" onClick={notInDemo} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+          <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-card2">
+            <Plus size={22} />
+          </span>
+          <span className="text-[12.5px] text-muted">New</span>
+        </button>
+        {payees.map((p) => (
+          <button key={p.id} type="button" onClick={notInDemo} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+            <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full text-[16px] font-semibold" style={{ background: p.color }}>
+              {p.initials}
+            </span>
+            <span className="w-full truncate text-center text-[12.5px]">{p.name}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Upcoming bills */}
+      <h2 className="mt-7 px-5 text-[18px] font-medium">Upcoming</h2>
+      <ul className="mx-[16px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
+        {upcomingBills.map((b) => {
+          const Icon = BILL_ICONS[b.kind];
+          return (
+            <li key={b.id}>
+              <button type="button" onClick={notInDemo} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card2">
+                  <Icon size={19} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[15px]">{b.name}</span>
+                  <span className="block text-[13px] text-faint">Due {b.due}</span>
+                </span>
+                <span className="text-[15px] tabular-nums">{money(b.amount)}</span>
+                <ChevronRight size={18} className="text-muted" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Recent payments */}
+      <h2 className="mt-7 px-5 text-[18px] font-medium">Recent payments</h2>
+      <ul className="mx-[16px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
+        {recent.map((t) => (
+          <TxnRow key={t.id} t={t} />
+        ))}
+      </ul>
+    </div>
+  );
+}

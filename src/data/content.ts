@@ -56,6 +56,26 @@ export const spendingCategories = [
   { name: 'Food and drink', amount: 18.4, color: '#ff8a6b' },
 ];
 
+/** Case: Essentials charges $1 per e-Transfer sent from Jan 1, 2027. */
+export const essentialsFees = {
+  startDate: 'Jan 1, 2027',
+  eTransfer: 1.0,
+};
+
+/** Payments: illustrative contacts and bills. */
+export const payees = [
+  { id: 'p1', name: 'Alex R.', initials: 'AR', color: '#1d6cff' },
+  { id: 'p2', name: 'Sam P.', initials: 'SP', color: '#23a77a' },
+  { id: 'p3', name: 'Priya D.', initials: 'PD', color: '#b56cf0' },
+  { id: 'p4', name: 'Chris L.', initials: 'CL', color: '#f5a524' },
+  { id: 'p5', name: 'Taylor M.', initials: 'TM', color: '#ff6b6b' },
+];
+
+export const upcomingBills = [
+  { id: 'b1', name: 'Transit pass', due: 'Dec 18', amount: 60.0, kind: 'transit' as const },
+  { id: 'b2', name: 'Phone bill', due: 'Dec 21', amount: 45.0, kind: 'phone' as const },
+];
+
 export const products = [
   { id: 'mastercard', name: 'Neo Mastercard', blurb: 'Find your card. Start spending instantly.', art: 'cards' },
   { id: 'savings', name: 'Neo Savings', blurb: "Earn one of Canada's strongest savings rates.", art: 'goals' },
