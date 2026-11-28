@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Real Neo app, dark (from team screenshots) */
+  --color-bg: #000000;
+  --color-panel: #1f1f1f; /* header band behind sub-tabs */
+  --color-card: #262626;
+  --color-card2: #303030;
+  --color-bar: #252525; /* tab bar */
+  --color-line: #383838;
+  --color-fg: #ffffff;
+  --color-muted: #b0b0b4;
+  --color-faint: #8e8e93;
+  --color-link: #5c9dff;
+  --color-accent: #1d6cff;
+  --color-accent-soft: #9cc3ff;
+  --color-pos: #23a77a;
+  --color-now: #f5a524;
+  --color-done: #23a77a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Hide scrollbars inside the phone, keep scrolling */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-screen-in {
+  animation: screen-in 180ms ease-out both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-screen-in,
+  .animate-sheet-up,
+  .animate-fade-in {
+    animation: none;
+  }
+}
