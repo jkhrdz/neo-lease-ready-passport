@@ -9,6 +9,13 @@ export const persona = {
   displayName: 'Jordan K.',
   school: 'Western University',
   schoolEmail: 'jkim42@uwo.ca',
+  memberSince: 'Nov 2026',
+};
+
+/** Renter Profile share link. Uses the reserved .example domain so it is clearly not real. */
+export const renterProfile = {
+  link: 'neo.example/r/jk7f3a',
+  expiresInDays: 14,
 };
 
 /* ---------- Plans (case, November 2026; student pricing is our proposal) ---------- */

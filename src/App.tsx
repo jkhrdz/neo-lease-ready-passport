@@ -9,6 +9,7 @@ import { Celebration } from './components/Celebration';
 import { Passport } from './screens/passport/Passport';
 import { OpenCard } from './screens/passport/OpenCard';
 import { Statement } from './screens/passport/Statement';
+import { RenterProfile } from './screens/passport/RenterProfile';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
@@ -27,6 +28,7 @@ const SCREENS: Record<Screen, () => React.ReactNode> = {
   chequing: () => <ChequingDetail />,
   openCard: () => <OpenCard />,
   statement: () => <Statement />,
+  renter: () => <RenterProfile />,
 };
 
 function Shell() {

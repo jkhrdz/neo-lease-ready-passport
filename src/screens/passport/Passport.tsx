@@ -14,7 +14,7 @@ export function Passport() {
 }
 
 function PassportHome() {
-  const { state, showToast, push } = useDemo();
+  const { state, push } = useDemo();
   const openStatement = useOpenStatement();
   const lease = leaseMonths.find((m) => m.id === state.leaseMonth)!;
   const days = daysToLease(lease.id, state.monthIndex);
@@ -26,8 +26,7 @@ function PassportHome() {
   const run = (a: NowAction) => {
     if (a === 'openCard') return push('openCard');
     if (a === 'statement') return openStatement();
-    const where: Record<NowAction, string> = { openCard: 'B4', statement: 'B5', renter: 'B7', none: '' };
-    if (a !== 'none') showToast(`Built in section ${where[a]}`);
+    if (a === 'renter') return push('renter');
   };
 
   return (

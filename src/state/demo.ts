@@ -29,6 +29,7 @@ export type DemoState = {
   trials: Trial[];
   card: Card | null;
   statementPaid: number | null; // amount paid from the statement alert
+  showScoreOnProfile: boolean; // Renter Profile: score band is off unless the student turns it on
   celebrate: number[]; // stamp ids waiting for a celebration screen (cleared on reload)
 };
 
@@ -47,6 +48,7 @@ export const initialState: DemoState = {
   trials: [],
   card: null,
   statementPaid: null,
+  showScoreOnProfile: false,
   celebrate: [],
 };
 
@@ -81,6 +83,7 @@ export type Action =
   | { type: 'advanceMonth' }
   | { type: 'jumpLeaseReady' }
   | { type: 'jumpGraduation' }
+  | { type: 'setScoreOnProfile'; value: boolean }
   | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
@@ -230,6 +233,8 @@ export function reducer(state: DemoState, action: Action): DemoState {
       };
     }
 
+    case 'setScoreOnProfile':
+      return { ...state, showScoreOnProfile: action.value };
     case 'dismissCelebration':
       return { ...state, celebrate: state.celebrate.slice(1) };
     case 'reset':
