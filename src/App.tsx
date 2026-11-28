@@ -7,6 +7,7 @@ import { DemoPanel } from './components/DemoPanel';
 import { Toast } from './components/Toast';
 import { Celebration } from './components/Celebration';
 import { Passport } from './screens/passport/Passport';
+import { OpenCard } from './screens/passport/OpenCard';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
@@ -23,6 +24,7 @@ const TABS: Record<Tab, () => React.ReactNode> = {
 
 const SCREENS: Record<Screen, () => React.ReactNode> = {
   chequing: () => <ChequingDetail />,
+  openCard: () => <OpenCard />,
 };
 
 function Shell() {

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { ArrowLeft, ChevronDown, Ellipsis, Plus, Wallet } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { chequing, money, plans, transactions } from '../data/content';
+import { chequing, money, plans } from '../data/content';
+import { chequingTxns } from '../state/demo';
 import { TxnRow } from '../components/TxnRow';
 
 export function ChequingDetail() {
@@ -27,7 +28,7 @@ export function ChequingDetail() {
         <h1 className="mt-4 text-[22px] font-semibold">{chequing.name}</h1>
 
         <p className="mt-6 text-[14px] text-muted">Total balance</p>
-        <p className="mt-0.5 text-[36px] font-semibold tracking-tight tabular-nums">{money(chequing.balance)}</p>
+        <p className="mt-0.5 text-[36px] font-semibold tracking-tight tabular-nums">{money(state.chequingBalance)}</p>
 
         <button type="button" onClick={() => setDetails((d) => !d)} className="mt-1 flex h-9 items-center gap-1 text-[14px] text-link">
           {details ? 'Hide details' : 'View details'}
@@ -38,7 +39,7 @@ export function ChequingDetail() {
           <dl className="animate-fade-in mt-2 space-y-3 border-t border-line pt-4 text-[14.5px]">
             <div className="flex justify-between">
               <dt className="text-muted">Available</dt>
-              <dd className="font-medium tabular-nums">{money(chequing.balance)}</dd>
+              <dd className="font-medium tabular-nums">{money(state.chequingBalance)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Plan</dt>
@@ -63,7 +64,7 @@ export function ChequingDetail() {
 
       <h2 className="mt-8 px-5 text-[18px] font-medium">Transactions</h2>
       <ul className="mx-[16px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
-        {transactions.map((t) => (
+        {chequingTxns(state).map((t) => (
           <TxnRow key={t.id} t={t} />
         ))}
       </ul>

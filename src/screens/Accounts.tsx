@@ -1,7 +1,8 @@
 import { ArrowLeftRight, ArrowUp, ChevronRight, Plus, Search, Send, Sparkles, User } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { chequing, money, persona, plans, products, transactions } from '../data/content';
-import { ProductArt } from '../components/Art';
+import { chequing, money, persona, plans, products, securedCard } from '../data/content';
+import { chequingTxns } from '../state/demo';
+import { MiniCard, ProductArt } from '../components/Art';
 import { TxnRow } from '../components/TxnRow';
 
 /** Shared top row on Accounts: rewards cash pill and profile button. */
@@ -74,10 +75,33 @@ export function Accounts() {
             <span className="block text-[16px]">{chequing.name}</span>
             <span className="block text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
           </span>
-          <span className="text-[17px] font-medium tabular-nums">{money(chequing.balance)}</span>
+          <span className="text-[17px] font-medium tabular-nums">{money(state.chequingBalance)}</span>
           <ChevronRight size={20} className="text-muted" />
         </span>
       </button>
+
+      {/* Secured card, once opened from the Passport */}
+      {state.card && (
+        <button
+          type="button"
+          onClick={notInDemo}
+          className="animate-fade-in mx-[16px] mt-2.5 flex w-[calc(100%-32px)] items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2"
+        >
+          <span className="flex w-[78px] shrink-0 items-center justify-center bg-[#3a3a3a]">
+            <MiniCard tone="dark" />
+          </span>
+          <span className="flex flex-1 items-center gap-2 px-4 py-4">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[16px]">{securedCard.name}</span>
+              <span className="block text-[13.5px] text-muted">
+                {money(state.card.limit - state.card.balance)} available of {money(state.card.limit)}
+              </span>
+            </span>
+            <span className="text-[17px] font-medium tabular-nums">{money(state.card.balance)}</span>
+            <ChevronRight size={20} className="text-muted" />
+          </span>
+        </button>
+      )}
 
       {/* Recent transactions */}
       <div className="mt-7 flex items-baseline justify-between px-[18px]">
@@ -87,7 +111,7 @@ export function Accounts() {
         </button>
       </div>
       <ul className="mx-[16px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
-        {transactions.slice(0, 4).map((t) => (
+        {chequingTxns(state).slice(0, 4).map((t) => (
           <TxnRow key={t.id} t={t} />
         ))}
       </ul>

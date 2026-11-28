@@ -29,6 +29,15 @@ export const studentStartPerks = [
   'TransUnion credit score monitoring',
 ];
 
+/* ---------- Secured card (Build plan: from a $50 deposit, limit equals deposit) ---------- */
+
+export const securedCard = {
+  name: 'Neo Secured Mastercard',
+  depositOptions: [50, 100, 300],
+  defaultDeposit: 50,
+  buildRegularPrice: '$9.99/mo',
+};
+
 /* ---------- Lease goal ---------- */
 
 export type LeaseMonth = 'Jan' | 'Feb' | 'Mar' | 'Apr';

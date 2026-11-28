@@ -25,7 +25,7 @@ function save(state: DemoState) {
 }
 
 /** Sub-screens pushed on top of a tab (not persisted). */
-export type Screen = 'chequing';
+export type Screen = 'chequing' | 'openCard';
 
 type Ctx = {
   state: DemoState;
