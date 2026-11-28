@@ -52,6 +52,7 @@ Tick each box. If anything looks wrong, note the step number.
 25. [ ] Passport > **Open Renter Profile**: Lease Ready badge, verified facts (member since, credit file, streak, card use 18%).
 26. [ ] Turn on **Show my score band**: the score band row appears in the landlord view.
 27. [ ] Tap **Share my Renter Profile**: button turns green, "Link copied". (Paste somewhere to see the mock link.)
+27b. [ ] **Payments > Rent split**: $575 collected of $2,300, roommates (you Due, Alex Paid, Sam Pending, Priya Due with **Remind**), house streak, payment record. Tap **Pay my share, $575**: your row turns Paid, collected becomes $1,150, "You paid $575" appears in the record.
 28. [ ] Demo controls > **Graduation**: celebration "Graduated: Home Ready", Grow first 3 months free. Passport shows "Graduated", Level 4. Accounts card is now "Neo Mastercard".
 29. [ ] Demo controls > **Reset demo**: back to the start with Essentials and $642.18.
 30. [ ] From a fresh reset, try **Lease Ready** and **Graduation** jumps directly: both should work without onboarding.
@@ -72,7 +73,10 @@ Tick each box. If anything looks wrong, note the step number.
 | 6 | 0:48 | Tap **See statement alert**. Point at 70% and the 30% line. Tap **Pay $130 now**. Continue. | "The teaching moment: balances report on the statement date, not the due date. Pay $130 now, report 27%." |
 | 7 | 1:02 | Press `.` and tap **Advance 1 month** four times, tapping Continue on each celebration. | "Months pass: on-time streak, priority support unlocked, and Jordan's first credit score." |
 | 8 | 1:15 | Tap **Lease Ready**. Continue. Tap **Open Renter Profile**. Turn on the score band. Tap **Share**. | "Lease Ready. Jordan shares a Renter Profile with the landlord, and chooses what they see." |
-| 9 | 1:28 | (Optional) Press `.`, tap **Graduation**. Continue. | "At graduation: Grow free for 3 months, and the Home Ready passport begins." |
+| 9 | 1:28 | Tap **Payments > Rent split**. Point at statuses. Tap **Pay my share**. | "Rent split with roommates: no e-Transfer fees, and a record of who paid what and when." |
+| 10 | 1:38 | (Optional) Press `.`, tap **Graduation**. Continue. | "At graduation: Grow free for 3 months, and the Home Ready passport begins." |
+
+Show rent split after the Lease Ready jump: by then Jordan has enough in Chequing to pay the $575 share.
 
 ### Tips for stage
 

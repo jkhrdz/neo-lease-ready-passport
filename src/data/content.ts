@@ -233,6 +233,30 @@ export const upcomingBills = [
   { id: 'b2', name: 'Phone bill', due: 'Dec 21', amount: 45.0, kind: 'phone' as const },
 ];
 
+/** Rent split: 4 roommates, illustrative house and amounts. */
+export const rentSplit = {
+  house: 'House on Example St',
+  month: 'December',
+  due: 'Dec 1',
+  total: 2300,
+  share: 575,
+  houseStreak: 3,
+  roommates: [
+    { id: 'p1', name: 'Alex R.', initials: 'AR', color: '#1d6cff', status: 'Paid' as const, when: 'Nov 27' },
+    { id: 'p2', name: 'Sam P.', initials: 'SP', color: '#23a77a', status: 'Pending' as const, when: 'Sent Nov 28' },
+    { id: 'p3', name: 'Priya D.', initials: 'PD', color: '#b56cf0', status: 'Due' as const, when: 'Due Dec 1' },
+  ],
+  history: [
+    { id: 'h1', text: 'Sam P. sent $575, clearing', date: 'Nov 28' },
+    { id: 'h2', text: 'Alex R. paid $575', date: 'Nov 27' },
+    { id: 'h3', text: 'November rent paid in full', date: 'Nov 1' },
+    { id: 'h4', text: 'October rent paid in full', date: 'Oct 1' },
+  ],
+};
+
+/** Monthly net cash flow added to chequing when the demo advances a month (pay minus spending). */
+export const monthlyNetIncome = 420;
+
 export const products = [
   { id: 'mastercard', name: 'Neo Mastercard', blurb: 'Find your card. Start spending instantly.', art: 'cards' },
   { id: 'savings', name: 'Neo Savings', blurb: "Earn one of Canada's strongest savings rates.", art: 'goals' },

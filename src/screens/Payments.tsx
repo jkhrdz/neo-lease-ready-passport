@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ArrowLeftRight, Bus, ChevronRight, Info, Plus, Receipt, Send, Smartphone, type LucideIcon } from 'lucide-react';
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck, House } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { essentialsFees, money, payees, plans, transactions, upcomingBills } from '../data/content';
+import { cash, essentialsFees, money, payees, plans, rentSplit, transactions, upcomingBills } from '../data/content';
 import { TxnRow } from '../components/TxnRow';
 
 const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
@@ -14,7 +14,7 @@ const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
 const BILL_ICONS: Record<'transit' | 'phone', LucideIcon> = { transit: Bus, phone: Smartphone };
 
 export function Payments() {
-  const { state } = useDemo();
+  const { state, push } = useDemo();
   const notInDemo = useNotInDemo();
   const onEssentials = state.plan === 'Essentials';
   const recent = transactions.filter((t) => t.kind === 'transfer' || t.kind === 'phone' || t.kind === 'transit');
@@ -22,6 +22,31 @@ export function Payments() {
   return (
     <div className="pb-4">
       <h1 className="px-5 pb-1 pt-4 text-[28px] font-semibold tracking-tight">Payments</h1>
+
+      {/* Rent split */}
+      <button
+        type="button"
+        onClick={() => push('rentSplit')}
+        className="mx-[16px] mt-4 flex w-[calc(100%-32px)] items-center gap-3 rounded-2xl bg-card px-4 py-4 text-left active:bg-card2"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#262626] ring-1 ring-white/10">
+          <House size={21} className="text-[#b56cf0]" fill="#b56cf0" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-medium">Rent split</span>
+          <span className="block truncate text-[13.5px] text-muted">
+            {rentSplit.house} · {cash(rentSplit.share)} each
+          </span>
+        </span>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+            state.rentPaid ? 'bg-done/15 text-done' : 'bg-now/20 text-now'
+          }`}
+        >
+          {state.rentPaid ? 'Paid' : `Due ${rentSplit.due}`}
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </button>
 
       {/* Main actions */}
       <div className="grid grid-cols-2 gap-3 px-[16px] pt-4">

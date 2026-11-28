@@ -10,6 +10,7 @@ import { Passport } from './screens/passport/Passport';
 import { OpenCard } from './screens/passport/OpenCard';
 import { Statement } from './screens/passport/Statement';
 import { RenterProfile } from './screens/passport/RenterProfile';
+import { RentSplit } from './screens/RentSplit';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
@@ -29,6 +30,7 @@ const SCREENS: Record<Screen, () => React.ReactNode> = {
   openCard: () => <OpenCard />,
   statement: () => <Statement />,
   renter: () => <RenterProfile />,
+  rentSplit: () => <RentSplit />,
 };
 
 function Shell() {

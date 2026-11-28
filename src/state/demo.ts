@@ -1,4 +1,4 @@
-import { chequing, scoreBandDemo, transactions, trialDefs, type LeaseMonth, type PlanId, type Txn } from '../data/content';
+import { chequing, monthlyNetIncome, rentSplit, scoreBandDemo, transactions, trialDefs, type LeaseMonth, type PlanId, type Txn } from '../data/content';
 
 /** Chequing transactions, plus the secured card deposit once the card is open. */
 export function chequingTxns(s: { card: { deposit: number } | null }): Txn[] {
@@ -30,6 +30,7 @@ export type DemoState = {
   card: Card | null;
   statementPaid: number | null; // amount paid from the statement alert
   showScoreOnProfile: boolean; // Renter Profile: score band is off unless the student turns it on
+  rentPaid: boolean; // Jordan's share of this month's rent split
   celebrate: number[]; // stamp ids waiting for a celebration screen (cleared on reload)
 };
 
@@ -49,6 +50,7 @@ export const initialState: DemoState = {
   card: null,
   statementPaid: null,
   showScoreOnProfile: false,
+  rentPaid: false,
   celebrate: [],
 };
 
@@ -84,6 +86,7 @@ export type Action =
   | { type: 'jumpLeaseReady' }
   | { type: 'jumpGraduation' }
   | { type: 'setScoreOnProfile'; value: boolean }
+  | { type: 'payRentShare' }
   | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
@@ -192,17 +195,31 @@ export function reducer(state: DemoState, action: Action): DemoState {
         }
       }
 
-      return { ...state, monthIndex, stamps, trials, celebrate, card, streakMonths, scoreBand };
+      return {
+        ...state,
+        monthIndex,
+        stamps,
+        trials,
+        celebrate,
+        card,
+        streakMonths,
+        scoreBand,
+        // A month of pay from the campus job, minus everyday spending; new month, new rent
+        chequingBalance: round2(state.chequingBalance + monthlyNetIncome),
+        rentPaid: false,
+      };
     }
 
     case 'jumpLeaseReady': {
       const s = ensureCard(state);
       const card = s.card!;
+      const monthIndex = Math.max(s.monthIndex, LEASE_READY_MONTH);
       return {
         ...s,
         plan: 'StudentBuild',
         stamps: [1, 2, 3, 4, 5, 6, 7],
-        monthIndex: Math.max(s.monthIndex, LEASE_READY_MONTH),
+        monthIndex,
+        chequingBalance: round2(s.chequingBalance + monthlyNetIncome * (monthIndex - s.monthIndex)),
         streakMonths: Math.max(s.streakMonths, LEASE_READY_MONTH),
         scoreBand: scoreBandDemo,
         card: { ...card, secured: true, balance: Math.round(card.limit * HABIT_USE) },
@@ -217,11 +234,14 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case 'jumpGraduation': {
       const s = ensureCard(state);
       const card = s.card!;
+      const monthIndex = Math.max(s.monthIndex, 44);
       return {
         ...s,
         plan: 'Grow',
         stamps: [1, 2, 3, 4, 5, 6, 7, 8],
-        monthIndex: Math.max(s.monthIndex, 44),
+        monthIndex,
+        // Capped so the balance stays believable after a multi-year jump
+        chequingBalance: round2(Math.min(s.chequingBalance + monthlyNetIncome * (monthIndex - s.monthIndex), 4850)),
         streakMonths: Math.max(s.streakMonths, 44),
         scoreBand: scoreBandDemo,
         // Moves to Neo's unsecured standard Mastercard
@@ -235,6 +255,10 @@ export function reducer(state: DemoState, action: Action): DemoState {
 
     case 'setScoreOnProfile':
       return { ...state, showScoreOnProfile: action.value };
+    case 'payRentShare': {
+      if (state.rentPaid || state.chequingBalance < rentSplit.share) return state;
+      return { ...state, rentPaid: true, chequingBalance: round2(state.chequingBalance - rentSplit.share) };
+    }
     case 'dismissCelebration':
       return { ...state, celebrate: state.celebrate.slice(1) };
     case 'reset':
