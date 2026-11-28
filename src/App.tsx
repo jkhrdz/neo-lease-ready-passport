@@ -8,10 +8,11 @@ import { Toast } from './components/Toast';
 import { Placeholder } from './screens/Placeholder';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
+import { Insights } from './screens/Insights';
 
 const TABS: Record<Tab, () => React.ReactNode> = {
   accounts: () => <Accounts />,
-  insights: () => <Placeholder title="Insights" section="A3" />,
+  insights: () => <Insights />,
   passport: () => <Placeholder title="Passport" section="B1" />,
   rewards: () => <Placeholder title="Rewards" section="A4" />,
   payments: () => <Placeholder title="Payments" section="A5" />,
@@ -24,13 +25,17 @@ const SCREENS: Record<Screen, () => React.ReactNode> = {
 function Shell() {
   const { state, screen } = useDemo();
   const { device } = useFrame();
+  const panelTop = !screen && state.tab === 'insights';
 
   return (
-    <div className="relative flex h-full flex-col bg-bg text-fg" style={device ? { paddingTop: 'calc(env(safe-area-inset-top) + 10px)' } : undefined}>
-      {!device && <StatusBar />}
+    <div
+      className={`relative flex h-full flex-col text-fg ${panelTop ? 'bg-panel' : 'bg-bg'}`}
+      style={device ? { paddingTop: 'calc(env(safe-area-inset-top) + 10px)' } : undefined}
+    >
+      {!device && <StatusBar tone={panelTop ? 'panel' : 'bg'} />}
       <main
         key={screen ?? state.tab}
-        className={`no-scrollbar flex-1 overflow-y-auto overscroll-contain pb-6 ${screen ? 'animate-push-in' : 'animate-screen-in'}`}
+        className={`no-scrollbar flex-1 overflow-y-auto bg-bg overscroll-contain pb-6 ${screen ? 'animate-push-in' : 'animate-screen-in'}`}
       >
         {screen ? SCREENS[screen]() : TABS[state.tab]()}
       </main>

@@ -37,6 +37,25 @@ export const transactions: Txn[] = [
   { id: 't8', name: 'Payroll, campus job', date: 'Nov 13', amount: 398.75, kind: 'pay' },
 ];
 
+/**
+ * Insights, last six months. November is month to date and matches `transactions`:
+ * money in 412.50 + 398.75 = 811.25; money out 273.31 (incl. 22.00 e-Transfer);
+ * spending = out minus transfers = 251.31.
+ */
+export const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'] as const;
+export const currentMonth = 'November';
+export const spendingByMonth = [340.0, 365.0, 610.0, 1105.0, 590.0, 251.31];
+export const moneyInByMonth = [1450.0, 1520.0, 1380.0, 820.0, 790.0, 811.25];
+export const moneyOutByMonth = [380.0, 410.0, 690.0, 1240.0, 655.0, 273.31];
+
+export const spendingCategories = [
+  { name: 'Books and supplies', amount: 89.27, color: '#f2b551' },
+  { name: 'Transportation', amount: 60.0, color: '#f5d04a' },
+  { name: 'Phone and internet', amount: 45.0, color: '#b994ff' },
+  { name: 'Groceries', amount: 38.64, color: '#b5d334' },
+  { name: 'Food and drink', amount: 18.4, color: '#ff8a6b' },
+];
+
 export const products = [
   { id: 'mastercard', name: 'Neo Mastercard', blurb: 'Find your card. Start spending instantly.', art: 'cards' },
   { id: 'savings', name: 'Neo Savings', blurb: "Earn one of Canada's strongest savings rates.", art: 'goals' },
