@@ -49,6 +49,41 @@ export function daysToLease(month: LeaseMonth, monthIndex = 0): number {
   return Math.max(0, days);
 }
 
+/* ---------- Passport stamps (in order) ---------- */
+
+export type StampDef = { id: number; title: string; detail: string; reward?: string };
+
+export const stampDefs: StampDef[] = [
+  { id: 1, title: 'Set your lease goal', detail: 'Pick your lease month', reward: '$300 Neo Advance, 30 days' },
+  { id: 2, title: 'First on-time payment', detail: 'Repay a Neo Advance on time' },
+  { id: 3, title: 'Open your secured card', detail: 'From a $50 deposit', reward: 'Student Build, $0 while enrolled' },
+  { id: 4, title: 'First statement reported', detail: 'Sent to Equifax and TransUnion' },
+  { id: 5, title: '3-month on-time streak', detail: 'Autopay keeps it going', reward: 'Priority phone support, 30 days' },
+  { id: 6, title: 'First credit score', detail: 'Your score appears' },
+  { id: 7, title: 'Lease Ready', detail: 'Unlocks your Renter Profile', reward: 'Foreign transaction fees back, 30 days' },
+  { id: 8, title: 'Grad: Home Ready', detail: 'Starts your Home Ready passport', reward: 'Grow, first 3 months free' },
+];
+
+/** The path from first account to first mortgage. Each tick unlocks a reward. */
+export const timelineTicks: { label: string; when: string; reward: string; stamp: number | null }[] = [
+  { label: 'Sign up', when: 'Day 1', reward: '$300 Advance trial', stamp: 1 },
+  { label: 'Secured card', when: 'Month 1', reward: 'Student Build $0', stamp: 3 },
+  { label: '3-month streak', when: 'Month 3', reward: 'Priority support', stamp: 5 },
+  { label: 'Lease Ready', when: 'Month 6', reward: 'FX fees back', stamp: 7 },
+  { label: 'Graduation', when: 'Year 4', reward: 'Grow 3 months free', stamp: 8 },
+  { label: 'Home Ready', when: '2 to 5 yrs later', reward: 'Home Ready passport', stamp: null },
+  { label: 'First mortgage', when: 'The goal', reward: 'Neo Mortgage', stamp: null },
+];
+
+/** 10-second tips, shown at the moment they matter. */
+export const tips = {
+  openCard: 'A secured card is a real credit card. Your deposit sets the limit, and every on-time payment builds your file.',
+  statement: 'Balances are reported around your statement date, not your due date. Pay before it closes to report a low balance.',
+  streak: 'Payment history is the biggest part of your score. Autopay in full means you never miss one and never pay interest.',
+  leaseReady: 'Landlords look for a credit file, on-time payments and low card use. Your Renter Profile shows all three.',
+  grad: 'Your history goes with you. Keeping your oldest card open helps the average age of your accounts.',
+};
+
 /* ---------- Milestone trials (higher-plan features, end on their own, never charge) ---------- */
 
 export const trialDefs = {
