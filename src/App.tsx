@@ -5,7 +5,7 @@ import { StatusBar } from './components/StatusBar';
 import { TabBar } from './components/TabBar';
 import { DemoPanel } from './components/DemoPanel';
 import { Toast } from './components/Toast';
-import { Placeholder } from './screens/Placeholder';
+import { Passport } from './screens/passport/Passport';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
@@ -15,7 +15,7 @@ import { Payments } from './screens/Payments';
 const TABS: Record<Tab, () => React.ReactNode> = {
   accounts: () => <Accounts />,
   insights: () => <Insights />,
-  passport: () => <Placeholder title="Passport" section="B1" />,
+  passport: () => <Passport />,
   rewards: () => <Rewards />,
   payments: () => <Payments />,
 };

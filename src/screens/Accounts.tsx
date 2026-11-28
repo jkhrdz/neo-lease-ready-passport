@@ -1,6 +1,6 @@
 import { ArrowLeftRight, ArrowUp, ChevronRight, Plus, Search, Send, Sparkles, User } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { chequing, money, persona, products, transactions } from '../data/content';
+import { chequing, money, persona, plans, products, transactions } from '../data/content';
 import { ProductArt } from '../components/Art';
 import { TxnRow } from '../components/TxnRow';
 
@@ -30,7 +30,7 @@ const ACTIONS = [
 ];
 
 export function Accounts() {
-  const { push } = useDemo();
+  const { state, push } = useDemo();
   const notInDemo = useNotInDemo();
 
   return (
@@ -72,7 +72,7 @@ export function Accounts() {
         <span className="flex flex-1 items-center gap-2 px-4 py-4">
           <span className="flex-1">
             <span className="block text-[16px]">{chequing.name}</span>
-            <span className="block text-[13.5px] text-muted">{persona.plan} plan</span>
+            <span className="block text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
           </span>
           <span className="text-[17px] font-medium tabular-nums">{money(chequing.balance)}</span>
           <ChevronRight size={20} className="text-muted" />

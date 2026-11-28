@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ArrowLeft, ChevronDown, Ellipsis, Plus, Wallet } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { chequing, money, persona, transactions } from '../data/content';
+import { chequing, money, plans, transactions } from '../data/content';
 import { TxnRow } from '../components/TxnRow';
 
 export function ChequingDetail() {
-  const { pop } = useDemo();
+  const { state, pop } = useDemo();
   const notInDemo = useNotInDemo();
   const [details, setDetails] = useState(true);
 
@@ -42,7 +42,7 @@ export function ChequingDetail() {
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Plan</dt>
-              <dd className="font-medium">{persona.plan}</dd>
+              <dd className="font-medium">{plans[state.plan].name}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Account</dt>

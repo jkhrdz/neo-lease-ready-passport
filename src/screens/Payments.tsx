@@ -1,6 +1,7 @@
 import { ArrowDownToLine, ArrowLeftRight, Bus, ChevronRight, Info, Plus, Receipt, Send, Smartphone, type LucideIcon } from 'lucide-react';
-import { useNotInDemo } from '../state/DemoContext';
-import { essentialsFees, money, payees, persona, transactions, upcomingBills } from '../data/content';
+import { BadgeCheck } from 'lucide-react';
+import { useDemo, useNotInDemo } from '../state/DemoContext';
+import { essentialsFees, money, payees, plans, transactions, upcomingBills } from '../data/content';
 import { TxnRow } from '../components/TxnRow';
 
 const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
@@ -13,7 +14,9 @@ const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
 const BILL_ICONS: Record<'transit' | 'phone', LucideIcon> = { transit: Bus, phone: Smartphone };
 
 export function Payments() {
+  const { state } = useDemo();
   const notInDemo = useNotInDemo();
+  const onEssentials = state.plan === 'Essentials';
   const recent = transactions.filter((t) => t.kind === 'transfer' || t.kind === 'phone' || t.kind === 'transit');
 
   return (
@@ -34,15 +37,22 @@ export function Payments() {
       </div>
 
       {/* Upcoming fee notice (case: Essentials, from Jan 1, 2027) */}
-      <div className="mx-[16px] mt-4 flex gap-3 rounded-2xl bg-[#4b5b61] px-4 py-3.5">
-        <Info size={20} className="mt-0.5 shrink-0" />
-        <div className="text-[14.5px] leading-snug">
-          From {essentialsFees.startDate}, e-Transfers on the {persona.plan} plan cost ${essentialsFees.eTransfer} each.
-          <button type="button" onClick={notInDemo} className="mt-1.5 flex items-center gap-0.5 font-medium text-white underline underline-offset-2">
-            Compare plans
-          </button>
+      {onEssentials ? (
+        <div className="mx-[16px] mt-4 flex gap-3 rounded-2xl bg-[#4b5b61] px-4 py-3.5">
+          <Info size={20} className="mt-0.5 shrink-0" />
+          <div className="text-[14.5px] leading-snug">
+            From {essentialsFees.startDate}, e-Transfers on the {plans.Essentials.name} plan cost ${essentialsFees.eTransfer} each.
+            <button type="button" onClick={notInDemo} className="mt-1.5 flex items-center gap-0.5 font-medium text-white underline underline-offset-2">
+              Compare plans
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="mx-[16px] mt-4 flex items-center gap-3 rounded-2xl bg-pos/15 px-4 py-3.5 text-[14.5px] leading-snug">
+          <BadgeCheck size={20} className="shrink-0 text-pos" />
+          e-Transfers are free on {plans[state.plan].name}.
+        </div>
+      )}
 
       {/* Send again */}
       <div className="mt-7 flex items-baseline justify-between px-5">

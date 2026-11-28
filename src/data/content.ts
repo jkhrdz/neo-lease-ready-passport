@@ -9,8 +9,54 @@ export const persona = {
   displayName: 'Jordan K.',
   school: 'Western University',
   schoolEmail: 'jkim42@uwo.ca',
-  plan: 'Essentials',
 };
+
+/* ---------- Plans (case, November 2026; student pricing is our proposal) ---------- */
+
+export type PlanId = 'Essentials' | 'StudentStart' | 'StudentBuild' | 'Grow';
+
+export const plans: Record<PlanId, { name: string; price: string }> = {
+  Essentials: { name: 'Essentials', price: 'Free' },
+  StudentStart: { name: 'Student Start', price: '$0 with your school email' },
+  StudentBuild: { name: 'Student Build', price: '$0 while enrolled' },
+  Grow: { name: 'Grow', price: '$14.99/mo' },
+};
+
+/** What Student Start includes (Start plan features from the case, no payroll deposit needed). */
+export const studentStartPerks = [
+  'Free e-Transfers, no NSF fees',
+  'Neo Advance up to $100, 0% interest, reported to the bureaus',
+  'TransUnion credit score monitoring',
+];
+
+/* ---------- Lease goal ---------- */
+
+export type LeaseMonth = 'Jan' | 'Feb' | 'Mar' | 'Apr';
+
+export const leaseMonths: { id: LeaseMonth; label: string; date: Date }[] = [
+  { id: 'Jan', label: 'January', date: new Date(2027, 0, 1) },
+  { id: 'Feb', label: 'February', date: new Date(2027, 1, 1) },
+  { id: 'Mar', label: 'March', date: new Date(2027, 2, 1) },
+  { id: 'Apr', label: 'April', date: new Date(2027, 3, 1) },
+];
+
+/** Days from today to the lease month, minus 30 per advanced demo month. Never negative. */
+export function daysToLease(month: LeaseMonth, monthIndex = 0): number {
+  const target = leaseMonths.find((m) => m.id === month)!.date;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((target.getTime() - today.getTime()) / 86_400_000) - 30 * monthIndex;
+  return Math.max(0, days);
+}
+
+/* ---------- Milestone trials (higher-plan features, end on their own, never charge) ---------- */
+
+export const trialDefs = {
+  advance300: { id: 'advance300', name: '$300 Neo Advance limit', days: 30 },
+  priority: { id: 'priority', name: 'Priority phone support', days: 30 },
+  fxFees: { id: 'fxFees', name: 'Foreign transaction fees reimbursed', days: 30 },
+  growFree: { id: 'growFree', name: 'Grow, first 3 months free', days: 90 },
+} as const;
 
 export const chequing = {
   name: 'Neo Chequing',

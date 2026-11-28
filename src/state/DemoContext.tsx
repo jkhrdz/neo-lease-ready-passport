@@ -9,6 +9,7 @@ function load(): DemoState {
     if (!raw) return initialState;
     const parsed = JSON.parse(raw) as Partial<DemoState>;
     if (parsed.version !== initialState.version) return initialState;
+    // A pushed screen is never restored, but the tab and Passport progress are
     return { ...initialState, ...parsed };
   } catch {
     return initialState;
