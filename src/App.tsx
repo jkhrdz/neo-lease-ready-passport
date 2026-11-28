@@ -5,6 +5,7 @@ import { StatusBar } from './components/StatusBar';
 import { TabBar } from './components/TabBar';
 import { DemoPanel } from './components/DemoPanel';
 import { Toast } from './components/Toast';
+import { Celebration } from './components/Celebration';
 import { Passport } from './screens/passport/Passport';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
@@ -43,6 +44,7 @@ function Shell() {
       </main>
       <TabBar />
       <Toast />
+      <Celebration />
       <DemoPanel />
     </div>
   );

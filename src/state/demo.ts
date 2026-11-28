@@ -15,6 +15,7 @@ export type DemoState = {
   stamps: number[]; // ids of earned stamps, 1..8
   monthIndex: number; // months since sign-up
   trials: Trial[];
+  celebrate: number[]; // stamp ids waiting for a celebration screen (cleared on reload)
 };
 
 export const initialState: DemoState = {
@@ -27,12 +28,14 @@ export const initialState: DemoState = {
   stamps: [],
   monthIndex: 0,
   trials: [],
+  celebrate: [],
 };
 
 export type Action =
   | { type: 'setTab'; tab: Tab }
   | { type: 'setStudent'; value: boolean }
   | { type: 'startPassport'; leaseMonth: LeaseMonth }
+  | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
 export function reducer(state: DemoState, action: Action): DemoState {
@@ -51,8 +54,11 @@ export function reducer(state: DemoState, action: Action): DemoState {
         plan: 'StudentStart',
         stamps: [1],
         trials: [{ id: t.id, name: t.name, daysLeft: t.days }],
+        celebrate: [1],
       };
     }
+    case 'dismissCelebration':
+      return { ...state, celebrate: state.celebrate.slice(1) };
     case 'reset':
       return initialState;
   }

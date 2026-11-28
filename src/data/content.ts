@@ -84,6 +84,63 @@ export const tips = {
   grad: 'Your history goes with you. Keeping your oldest card open helps the average age of your accounts.',
 };
 
+/* ---------- Celebration screen content, one per stamp ---------- */
+
+export type CelebrationDef = {
+  title: string;
+  body: string;
+  unlock?: { name: string; terms: string }; // trial or plan unlocked
+  next: string; // preview of the next rung
+};
+
+export const celebrationDefs: Record<number, CelebrationDef> = {
+  1: {
+    title: 'Lease goal set',
+    body: 'Your Passport has started. Every step from here builds your credit file.',
+    unlock: { name: '$300 Neo Advance limit', terms: 'Free for 30 days. No charge, ends automatically.' },
+    next: 'Open your secured card. Student Build is $0 while enrolled.',
+  },
+  2: {
+    title: 'First on-time payment',
+    body: 'Your Neo Advance was repaid on time and reported to the credit bureaus.',
+    next: 'Get your first card statement reported.',
+  },
+  3: {
+    title: 'Secured card opened',
+    body: 'Autopay in full is on, so you never pay interest.',
+    unlock: { name: 'Student Build', terms: '$0 while you are enrolled. Reported to Equifax and TransUnion.' },
+    next: 'A 3-month on-time streak unlocks priority phone support, free for 30 days.',
+  },
+  4: {
+    title: 'First statement reported',
+    body: 'Your card is now on your Equifax and TransUnion files.',
+    next: 'Keep paying on time for a 3-month streak.',
+  },
+  5: {
+    title: '3-month on-time streak',
+    body: 'Three on-time payments in a row. That is what lenders and landlords look for.',
+    unlock: { name: 'Priority phone support', terms: 'Free for 30 days. No charge, ends automatically.' },
+    next: 'Your first credit score is on its way.',
+  },
+  6: {
+    title: 'Your first credit score',
+    body: 'You now have a score. See it any time in Insights.',
+    next: 'Lease Ready unlocks your Renter Profile.',
+  },
+  7: {
+    title: 'You are Lease Ready',
+    body: 'Your Renter Profile is unlocked. Share it with a landlord when you apply.',
+    unlock: { name: 'Foreign transaction fees reimbursed', terms: 'Free for 30 days, just in time for reading week. Ends automatically.' },
+    next: 'Graduation unlocks Grow, free for your first 3 months.',
+  },
+  8: {
+    title: 'Graduated: Home Ready',
+    body: 'Your Home Ready passport has started. Next stop, a first home.',
+    unlock: { name: 'Grow, first 3 months free', terms: 'No charge for 3 months. Ends automatically, never auto-charges.' },
+    next: 'First mortgage with Neo Mortgage.',
+  },
+};
+
 /* ---------- Milestone trials (higher-plan features, end on their own, never charge) ---------- */
 
 export const trialDefs = {
