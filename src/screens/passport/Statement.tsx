@@ -24,7 +24,12 @@ export function Statement() {
   const paid = state.statementPaid !== null;
   const nowUse = pct(card.balance, card.limit);
   const afterUse = paid ? nowUse : pct(card.balance - pay, card.limit);
-  const under = afterUse < 30;
+  // Exact share, multiplied first so 30% stays exactly 30 (no floating-point drift)
+  const afterExact = ((card.balance - pay) * 100) / card.limit;
+  const band = afterExact < 30 ? 'under' : afterExact === 30 ? 'at' : 'above';
+  // One decimal near the line, so 30.3% never shows as "30%, above 30%"
+  const afterLabel = Math.abs(afterExact - 30) < 0.5 && afterExact !== 30 ? afterExact.toFixed(1) : String(Math.round(afterExact));
+  const bandText = { under: 'under 30%', at: 'right at 30%', above: 'above 30%' }[band];
 
   return (
     <div className="flex min-h-full flex-col">
@@ -72,7 +77,7 @@ export function Statement() {
                 <span className="block text-[12.5px] text-muted">of {money(card.limit)}</span>
               </span>
             </div>
-            <UseBar use={nowUse} preview={paid ? null : afterUse} />
+            <UseBar use={nowUse} preview={paid ? null : afterUse} previewLabel={afterLabel} previewUnder={band === 'under'} />
           </div>
 
           {!paid && (
@@ -93,8 +98,8 @@ export function Statement() {
                   aria-label="Payment amount"
                   className="what-if mt-3 w-full"
                 />
-                <p className={`mt-2 text-[14px] ${under ? 'text-done' : 'text-now'}`}>
-                  Reports {afterUse}% card use{under ? ', under 30%' : ', above 30%'}
+                <p className={`mt-2 text-[14px] ${band === 'under' ? 'text-done' : 'text-now'}`}>
+                  Reports {afterLabel}% card use, {bandText}
                 </p>
               </div>
 
@@ -136,20 +141,35 @@ export function Statement() {
 }
 
 /** Usage bar with a 30% marker. `preview` shows where the balance lands after paying. */
-function UseBar({ use, preview }: { use: number; preview: number | null }) {
+function UseBar({
+  use,
+  preview,
+  previewLabel,
+  previewUnder = true,
+}: {
+  use: number;
+  preview: number | null;
+  previewLabel?: string;
+  previewUnder?: boolean;
+}) {
   const color = use < 30 ? 'bg-done' : 'bg-now';
   return (
     <div className="mt-4">
       <div className="relative h-[12px] overflow-hidden rounded-full bg-card2">
         <div className={`absolute inset-y-0 left-0 rounded-full ${color} transition-[width] duration-500`} style={{ width: `${Math.min(use, 100)}%` }} />
         {preview !== null && (
-          <div className="absolute inset-y-0 left-0 rounded-full bg-done transition-[width] duration-200" style={{ width: `${Math.max(preview, 0)}%` }} />
+          <div
+            className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-200 ${previewUnder ? 'bg-done' : 'bg-now/60'}`}
+            style={{ width: `${Math.max(preview, 0)}%` }}
+          />
         )}
         <div className="absolute inset-y-[-2px] left-[30%] w-[2px] bg-white" />
       </div>
       <div className="relative mt-1.5 h-4 text-[12px] text-muted">
         <span className="absolute left-[30%] -translate-x-1/2">30%</span>
-        {preview !== null && <span className="absolute right-0 text-done">After paying: {preview}%</span>}
+        {preview !== null && (
+          <span className={`absolute right-0 ${previewUnder ? 'text-done' : 'text-now'}`}>After paying: {previewLabel ?? preview}%</span>
+        )}
       </div>
     </div>
   );
