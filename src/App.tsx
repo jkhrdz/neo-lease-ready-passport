@@ -1,30 +1,41 @@
-import { DemoProvider, useDemo } from './state/DemoContext';
+import { DemoProvider, useDemo, type Screen } from './state/DemoContext';
 import type { Tab } from './state/demo';
 import { PhoneFrame, useFrame } from './components/PhoneFrame';
 import { StatusBar } from './components/StatusBar';
 import { TabBar } from './components/TabBar';
 import { DemoPanel } from './components/DemoPanel';
+import { Toast } from './components/Toast';
 import { Placeholder } from './screens/Placeholder';
+import { Accounts } from './screens/Accounts';
+import { ChequingDetail } from './screens/ChequingDetail';
 
-const SCREENS: Record<Tab, () => React.ReactNode> = {
-  accounts: () => <Placeholder title="Accounts" section="A2" />,
+const TABS: Record<Tab, () => React.ReactNode> = {
+  accounts: () => <Accounts />,
   insights: () => <Placeholder title="Insights" section="A3" />,
   passport: () => <Placeholder title="Passport" section="B1" />,
   rewards: () => <Placeholder title="Rewards" section="A4" />,
   payments: () => <Placeholder title="Payments" section="A5" />,
 };
 
+const SCREENS: Record<Screen, () => React.ReactNode> = {
+  chequing: () => <ChequingDetail />,
+};
+
 function Shell() {
-  const { state } = useDemo();
+  const { state, screen } = useDemo();
   const { device } = useFrame();
 
   return (
-    <div className="flex h-full flex-col bg-bg text-fg" style={device ? { paddingTop: 'env(safe-area-inset-top)' } : undefined}>
+    <div className="relative flex h-full flex-col bg-bg text-fg" style={device ? { paddingTop: 'calc(env(safe-area-inset-top) + 10px)' } : undefined}>
       {!device && <StatusBar />}
-      <main key={state.tab} className="no-scrollbar animate-screen-in flex-1 overflow-y-auto overscroll-contain pb-6">
-        {SCREENS[state.tab]()}
+      <main
+        key={screen ?? state.tab}
+        className={`no-scrollbar flex-1 overflow-y-auto overscroll-contain pb-6 ${screen ? 'animate-push-in' : 'animate-screen-in'}`}
+      >
+        {screen ? SCREENS[screen]() : TABS[state.tab]()}
       </main>
       <TabBar />
+      <Toast />
       <DemoPanel />
     </div>
   );
