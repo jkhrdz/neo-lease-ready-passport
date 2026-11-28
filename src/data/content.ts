@@ -29,6 +29,9 @@ export const studentStartPerks = [
   'TransUnion credit score monitoring',
 ];
 
+/** Illustrative score band shown from month 4. Never a promised score or increase. */
+export const scoreBandDemo = 'Good (660 to 724)';
+
 /* ---------- Secured card (Build plan: from a $50 deposit, limit equals deposit) ---------- */
 
 export const securedCard = {

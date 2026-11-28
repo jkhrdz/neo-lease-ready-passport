@@ -1,4 +1,4 @@
-import { chequing, transactions, trialDefs, type LeaseMonth, type PlanId, type Txn } from '../data/content';
+import { chequing, scoreBandDemo, transactions, trialDefs, type LeaseMonth, type PlanId, type Txn } from '../data/content';
 
 /** Chequing transactions, plus the secured card deposit once the card is open. */
 export function chequingTxns(s: { card: { deposit: number } | null }): Txn[] {
@@ -10,8 +10,8 @@ export type Tab = 'accounts' | 'insights' | 'passport' | 'rewards' | 'payments';
 
 export type Trial = { id: string; name: string; daysLeft: number };
 
-/** Secured card: the limit always equals the deposit. */
-export type Card = { deposit: number; limit: number; balance: number; autopay: boolean };
+/** Secured card: the limit always equals the deposit. At graduation it moves to an unsecured card. */
+export type Card = { deposit: number; limit: number; balance: number; autopay: boolean; secured?: boolean };
 
 export type DemoState = {
   version: 4;
@@ -24,6 +24,8 @@ export type DemoState = {
   plan: PlanId;
   stamps: number[]; // ids of earned stamps, 1..8
   monthIndex: number; // months since sign-up
+  streakMonths: number; // on-time card payments in a row
+  scoreBand: string | null; // appears at month 4
   trials: Trial[];
   card: Card | null;
   statementPaid: number | null; // amount paid from the statement alert
@@ -40,6 +42,8 @@ export const initialState: DemoState = {
   plan: 'Essentials',
   stamps: [],
   monthIndex: 0,
+  streakMonths: 0,
+  scoreBand: null,
   trials: [],
   card: null,
   statementPaid: null,
@@ -48,6 +52,12 @@ export const initialState: DemoState = {
 
 /** Card use the student reaches before their first statement (case: 70%). */
 export const STATEMENT_USE = 0.7;
+/** Low card use reported in later months, once the habit is set. */
+export const HABIT_USE = 0.18;
+export const SCORE_MONTH = 4;
+export const LEASE_READY_MONTH = 6;
+export const STREAK_FOR_STAMP = 3;
+export const DEMO_DEPOSIT = 300;
 
 /**
  * Statement alert numbers. Pays down to a round balance just under 30% of the limit.
@@ -68,10 +78,27 @@ export type Action =
   | { type: 'openCard'; deposit: number; autopay: boolean }
   | { type: 'statementDue' }
   | { type: 'payStatement'; amount: number }
+  | { type: 'advanceMonth' }
+  | { type: 'jumpLeaseReady' }
+  | { type: 'jumpGraduation' }
   | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
 const addStamp = (stamps: number[], id: number) => (stamps.includes(id) ? stamps : [...stamps, id].sort((a, b) => a - b));
+const trial = (t: { id: string; name: string; days: number }): Trial => ({ id: t.id, name: t.name, daysLeft: t.days });
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Gives a state a card and Student Build if it does not have them yet (used by the jumps). */
+function ensureCard(s: DemoState): DemoState {
+  if (s.card) return s;
+  return {
+    ...s,
+    passportStarted: true,
+    leaseMonth: s.leaseMonth ?? 'Feb',
+    chequingBalance: round2(s.chequingBalance - DEMO_DEPOSIT),
+    card: { deposit: DEMO_DEPOSIT, limit: DEMO_DEPOSIT, balance: 0, autopay: true, secured: true },
+  };
+}
 
 export function reducer(state: DemoState, action: Action): DemoState {
   switch (action.type) {
@@ -79,49 +106,130 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return { ...state, tab: action.tab };
     case 'setStudent':
       return { ...state, isStudent: action.value };
+
     case 'startPassport': {
       if (state.passportStarted) return state;
-      const t = trialDefs.advance300;
       return {
         ...state,
         passportStarted: true,
         leaseMonth: action.leaseMonth,
         plan: 'StudentStart',
         stamps: [1],
-        trials: [{ id: t.id, name: t.name, daysLeft: t.days }],
+        trials: [trial(trialDefs.advance300)],
         celebrate: [1],
       };
     }
+
     case 'openCard': {
       if (state.card) return state;
       return {
         ...state,
         plan: 'StudentBuild',
-        chequingBalance: Math.round((state.chequingBalance - action.deposit) * 100) / 100,
-        card: { deposit: action.deposit, limit: action.deposit, balance: 0, autopay: action.autopay },
+        chequingBalance: round2(state.chequingBalance - action.deposit),
+        card: { deposit: action.deposit, limit: action.deposit, balance: 0, autopay: action.autopay, secured: true },
         stamps: addStamp(state.stamps, 3),
         // Student Build includes a $300 Neo Advance, so that trial is no longer needed
         trials: state.trials.filter((t) => t.id !== trialDefs.advance300.id),
         celebrate: [...state.celebrate, 3],
       };
     }
+
     case 'statementDue': {
       // A few weeks after opening, the card has been used for everyday purchases
       if (!state.card || state.stamps.includes(4) || state.card.balance > 0) return state;
       return { ...state, card: { ...state.card, balance: statementPlan(state.card.limit).balance } };
     }
+
     case 'payStatement': {
       if (!state.card || state.stamps.includes(4)) return state;
       const amount = Math.min(action.amount, state.card.balance);
       return {
         ...state,
-        card: { ...state.card, balance: Math.round((state.card.balance - amount) * 100) / 100 },
-        chequingBalance: Math.round((state.chequingBalance - amount) * 100) / 100,
+        card: { ...state.card, balance: round2(state.card.balance - amount) },
+        chequingBalance: round2(state.chequingBalance - amount),
         statementPaid: amount,
         stamps: addStamp(state.stamps, 4),
         celebrate: [...state.celebrate, 4],
       };
     }
+
+    case 'advanceMonth': {
+      if (!state.passportStarted || state.stamps.includes(8)) return state;
+      const monthIndex = state.monthIndex + 1;
+      let { stamps, trials, celebrate, card, streakMonths, scoreBand } = state;
+      const earn = (id: number) => {
+        if (!stamps.includes(id)) {
+          stamps = addStamp(stamps, id);
+          celebrate = [...celebrate, id];
+        }
+      };
+
+      // Trials count down and end on their own, never charging
+      trials = trials.map((t) => ({ ...t, daysLeft: t.daysLeft - 30 })).filter((t) => t.daysLeft > 0);
+
+      // A Neo Advance repaid on time
+      earn(2);
+
+      if (card) {
+        // Autopay in full: another on-time month, low card use reported
+        streakMonths += 1;
+        earn(4);
+        card = { ...card, balance: Math.round(card.limit * HABIT_USE) };
+        if (streakMonths >= STREAK_FOR_STAMP && !stamps.includes(5)) {
+          earn(5);
+          trials = [...trials, trial(trialDefs.priority)];
+        }
+        if (monthIndex >= SCORE_MONTH && !stamps.includes(6)) {
+          earn(6);
+          scoreBand = scoreBandDemo;
+        }
+        if (monthIndex >= LEASE_READY_MONTH && stamps.includes(5) && stamps.includes(6) && !stamps.includes(7)) {
+          earn(7);
+          trials = [...trials, trial(trialDefs.fxFees)];
+        }
+      }
+
+      return { ...state, monthIndex, stamps, trials, celebrate, card, streakMonths, scoreBand };
+    }
+
+    case 'jumpLeaseReady': {
+      const s = ensureCard(state);
+      const card = s.card!;
+      return {
+        ...s,
+        plan: 'StudentBuild',
+        stamps: [1, 2, 3, 4, 5, 6, 7],
+        monthIndex: Math.max(s.monthIndex, LEASE_READY_MONTH),
+        streakMonths: Math.max(s.streakMonths, LEASE_READY_MONTH),
+        scoreBand: scoreBandDemo,
+        card: { ...card, secured: true, balance: Math.round(card.limit * HABIT_USE) },
+        statementPaid: s.statementPaid ?? statementPlan(card.limit).pay,
+        // Priority support trial has ended by now; FX fees trial just unlocked
+        trials: [trial(trialDefs.fxFees)],
+        celebrate: [7],
+        tab: 'passport',
+      };
+    }
+
+    case 'jumpGraduation': {
+      const s = ensureCard(state);
+      const card = s.card!;
+      return {
+        ...s,
+        plan: 'Grow',
+        stamps: [1, 2, 3, 4, 5, 6, 7, 8],
+        monthIndex: Math.max(s.monthIndex, 44),
+        streakMonths: Math.max(s.streakMonths, 44),
+        scoreBand: scoreBandDemo,
+        // Moves to Neo's unsecured standard Mastercard
+        card: { ...card, secured: false, balance: Math.round(card.limit * HABIT_USE) },
+        statementPaid: s.statementPaid ?? statementPlan(card.limit).pay,
+        trials: [trial(trialDefs.growFree)],
+        celebrate: [8],
+        tab: 'passport',
+      };
+    }
+
     case 'dismissCelebration':
       return { ...state, celebrate: state.celebrate.slice(1) };
     case 'reset':

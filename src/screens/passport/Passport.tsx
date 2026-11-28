@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Gift, Lightbulb, Lock, Stamp, Timer } from 'lucide-react';
+import { ArrowRight, Check, Flame, Gift, Lightbulb, Lock, Stamp, Timer } from 'lucide-react';
 import { useDemo } from '../../state/DemoContext';
 import { daysToLease, leaseMonths, plans, stampDefs } from '../../data/content';
 import { level, nowStep, type NowAction } from '../../state/passport';
@@ -42,7 +42,12 @@ function PassportHome() {
       <section className="mx-4 mt-3 rounded-3xl bg-card px-5 pb-5 pt-5">
         <div className="flex items-start justify-between">
           <div>
-            {days > 0 ? (
+            {state.stamps.includes(8) ? (
+              <>
+                <p className="text-[30px] font-semibold leading-tight tracking-tight">Graduated</p>
+                <p className="mt-1.5 text-[15px]">Next goal: your first home</p>
+              </>
+            ) : days > 0 ? (
               <>
                 <p key={days} className="animate-fade-in text-[52px] font-semibold leading-none tracking-tight tabular-nums">
                   {days}
@@ -55,7 +60,12 @@ function PassportHome() {
                 <p className="mt-1.5 text-[15px]">Time to apply with confidence</p>
               </>
             )}
-            <p className="text-[13.5px] text-muted">Goal: {lease.label} 2027</p>
+            {!state.stamps.includes(8) && <p className="text-[13.5px] text-muted">Goal: {lease.label} 2027</p>}
+            {state.streakMonths > 0 && (
+              <p className="mt-2 flex items-center gap-1.5 text-[13.5px] text-done">
+                <Flame size={15} /> {state.streakMonths}-month on-time streak
+              </p>
+            )}
           </div>
           <span className="flex shrink-0 flex-col items-end pl-3 text-right">
             <span className="text-[12px] uppercase tracking-wide text-faint">Level {lvl.n}</span>

@@ -112,7 +112,7 @@ export function Accounts() {
           </span>
           <span className="flex flex-1 items-center gap-2 px-4 py-4">
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px]">{securedCard.name}</span>
+              <span className="block truncate text-[16px]">{state.card.secured === false ? 'Neo Mastercard' : securedCard.name}</span>
               <span className="block text-[13.5px] text-muted">
                 {money(state.card.limit - state.card.balance)} available of {money(state.card.limit)}
               </span>

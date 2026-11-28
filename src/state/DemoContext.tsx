@@ -51,8 +51,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   useEffect(() => save(state), [state]);
 
   const dispatch = useCallback((a: Action) => {
-    // Switching tabs or resetting always closes any pushed screen
-    if (a.type === 'setTab' || a.type === 'reset') setScreen(null);
+    // Switching tabs, jumping or resetting always closes any pushed screen
+    if (a.type === 'setTab' || a.type === 'reset' || a.type === 'jumpLeaseReady' || a.type === 'jumpGraduation') setScreen(null);
     rawDispatch(a);
   }, []);
 

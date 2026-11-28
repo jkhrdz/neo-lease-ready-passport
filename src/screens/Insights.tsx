@@ -170,6 +170,8 @@ function CreditScore() {
   const { state, dispatch } = useDemo();
   const notInDemo = useNotInDemo();
 
+  if (state.scoreBand) return <ScoreBand band={state.scoreBand} streak={state.streakMonths} />;
+
   return (
     <div className="flex flex-col items-center px-5 pt-12 text-center">
       <ScoreArt />
@@ -200,6 +202,55 @@ function CreditScore() {
           </span>
         </button>
       )}
+    </div>
+  );
+}
+
+/** Score band once the first score has appeared (month 4). Illustrative only; no number is promised. */
+function ScoreBand({ band, streak }: { band: string; streak: number }) {
+  const [label, range] = band.replace(')', '').split(' (');
+  const BANDS = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+  const idx = BANDS.indexOf(label);
+
+  return (
+    <div className="px-5 pt-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-[18px] font-semibold">Your credit score</h2>
+        <span className="rounded-full bg-card px-2.5 py-1 text-[12px] text-muted">Illustrative</span>
+      </div>
+
+      <div className="mt-4 rounded-2xl bg-card px-5 py-5">
+        <p className="text-[13px] text-muted">TransUnion score band</p>
+        <p className="mt-1 text-[34px] font-semibold leading-none tracking-tight text-done">{label}</p>
+        <p className="mt-1.5 text-[15px] tabular-nums">{range}</p>
+
+        <div className="mt-5 flex gap-1">
+          {BANDS.map((b, i) => (
+            <span key={b} className={`h-[8px] flex-1 rounded-full ${i === idx ? 'bg-done' : i < idx ? 'bg-done/35' : 'bg-card2'}`} />
+          ))}
+        </div>
+        <div className="mt-1.5 flex justify-between text-[11.5px] text-faint">
+          <span>Poor</span>
+          <span>Excellent</span>
+        </div>
+      </div>
+
+      <h3 className="mt-6 text-[16px] font-medium">What is helping</h3>
+      <ul className="mt-2.5 divide-y divide-line/60 rounded-2xl bg-card">
+        <li className="flex justify-between px-4 py-3 text-[15px]">
+          <span>On-time payments</span>
+          <span className="text-done tabular-nums">{streak} in a row</span>
+        </li>
+        <li className="flex justify-between px-4 py-3 text-[15px]">
+          <span>Card use</span>
+          <span className="text-done">Under 30%</span>
+        </li>
+        <li className="flex justify-between px-4 py-3 text-[15px]">
+          <span>Credit file</span>
+          <span className="text-muted">New, keep building</span>
+        </li>
+      </ul>
+      <p className="mt-3 text-[12.5px] leading-snug text-faint">Scores update monthly. Your score may go up or down.</p>
     </div>
   );
 }
