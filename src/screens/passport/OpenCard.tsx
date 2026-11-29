@@ -97,7 +97,7 @@ export function OpenCard() {
               <Toggle label="Autopay in full" checked={autopay} onChange={setAutopay} />
             </div>
             <p
-              className={`mt-3 flex items-center gap-2 border-t border-line pt-3 text-[14px] ${autopay ? 'text-pos' : 'text-now'}`}
+              className={`mt-3 flex items-center gap-2 border-t border-line pt-3 text-[14px] ${autopay ? 'text-pos' : 'text-muted'}`}
             >
               {autopay ? <BadgeCheck size={17} /> : <ShieldCheck size={17} />}
               {autopay ? "You'll never pay interest." : 'Pay in full each month to avoid interest.'}

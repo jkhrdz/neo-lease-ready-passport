@@ -1,4 +1,4 @@
-import { chequing, monthlyNetIncome, rentSplit, scoreBandDemo, transactions, trialDefs, type LeaseMonth, type PlanId, type Txn } from '../data/content';
+import { chequing, monthlyNetIncome, rentSplit, scoreBandDemo, transactions, trialDefs, DEMO_LEASE_DATE, type Housing, type PlanId, type SchoolYear, type Txn } from '../data/content';
 
 /** Chequing transactions, plus the secured card deposit once the card is open. */
 export function chequingTxns(s: { card: { deposit: number } | null }): Txn[] {
@@ -14,13 +14,16 @@ export type Trial = { id: string; name: string; daysLeft: number };
 export type Card = { deposit: number; limit: number; balance: number; autopay: boolean; secured?: boolean };
 
 export type DemoState = {
-  version: 4;
+  version: 5;
   tab: Tab;
   isStudent: boolean;
   chequingBalance: number;
   // Passport
   passportStarted: boolean;
-  leaseMonth: LeaseMonth | null;
+  introSeen: boolean; // the "Meet Jordan" intro shows again after every reset
+  leaseDate: string | null; // ISO date the student signs their lease
+  schoolYear: SchoolYear;
+  housing: Housing;
   plan: PlanId;
   stamps: number[]; // ids of earned stamps, 1..8
   monthIndex: number; // months since sign-up
@@ -35,12 +38,15 @@ export type DemoState = {
 };
 
 export const initialState: DemoState = {
-  version: 4,
+  version: 5,
   tab: 'accounts',
   isStudent: true,
   chequingBalance: chequing.balance,
   passportStarted: false,
-  leaseMonth: null,
+  introSeen: false,
+  leaseDate: null,
+  schoolYear: '1st',
+  housing: 'residence',
   plan: 'Essentials',
   stamps: [],
   monthIndex: 0,
@@ -78,7 +84,9 @@ export const pct = (balance: number, limit: number) => Math.round((balance / lim
 export type Action =
   | { type: 'setTab'; tab: Tab }
   | { type: 'setStudent'; value: boolean }
-  | { type: 'startPassport'; leaseMonth: LeaseMonth }
+  | { type: 'startPassport'; leaseDate: string; schoolYear: SchoolYear; housing: Housing }
+  | { type: 'setLeaseDate'; leaseDate: string }
+  | { type: 'dismissIntro' }
   | { type: 'openCard'; deposit: number; autopay: boolean }
   | { type: 'statementDue' }
   | { type: 'payStatement'; amount: number }
@@ -100,7 +108,7 @@ function ensureCard(s: DemoState): DemoState {
   return {
     ...s,
     passportStarted: true,
-    leaseMonth: s.leaseMonth ?? 'Feb',
+    leaseDate: s.leaseDate ?? DEMO_LEASE_DATE,
     chequingBalance: round2(s.chequingBalance - DEMO_DEPOSIT),
     card: { deposit: DEMO_DEPOSIT, limit: DEMO_DEPOSIT, balance: 0, autopay: true, secured: true },
   };
@@ -118,7 +126,9 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return {
         ...state,
         passportStarted: true,
-        leaseMonth: action.leaseMonth,
+        leaseDate: action.leaseDate,
+        schoolYear: action.schoolYear,
+        housing: action.housing,
         plan: 'StudentStart',
         stamps: [1],
         trials: [trial(trialDefs.advance300)],
@@ -253,6 +263,10 @@ export function reducer(state: DemoState, action: Action): DemoState {
       };
     }
 
+    case 'setLeaseDate':
+      return { ...state, leaseDate: action.leaseDate };
+    case 'dismissIntro':
+      return { ...state, introSeen: true };
     case 'setScoreOnProfile':
       return { ...state, showScoreOnProfile: action.value };
     case 'payRentShare': {

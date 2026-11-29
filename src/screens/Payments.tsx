@@ -40,7 +40,7 @@ export function Payments() {
         </span>
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-            state.rentPaid ? 'bg-done/15 text-done' : 'bg-now/20 text-now'
+            state.rentPaid ? 'bg-black text-white' : 'bg-card2 text-muted'
           }`}
         >
           {state.rentPaid ? 'Paid' : `Due ${rentSplit.due}`}
@@ -73,7 +73,7 @@ export function Payments() {
           </div>
         </div>
       ) : (
-        <div className="mx-[16px] mt-4 flex items-center gap-3 rounded-2xl bg-pos/15 px-4 py-3.5 text-[14.5px] leading-snug">
+        <div className="mx-[16px] mt-4 flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-[14.5px] leading-snug">
           <BadgeCheck size={20} className="shrink-0 text-pos" />
           e-Transfers are free on {plans[state.plan].name}.
         </div>

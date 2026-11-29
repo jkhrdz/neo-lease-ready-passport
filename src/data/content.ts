@@ -7,9 +7,19 @@
 export const persona = {
   firstName: 'Jordan',
   displayName: 'Jordan K.',
+  fullName: 'Jordan Kim',
+  initials: 'JK',
   school: 'Western University',
   schoolEmail: 'jkim42@uwo.ca',
   memberSince: 'Nov 2026',
+  // Shown on the "Meet Jordan" intro before the demo starts
+  facts: [
+    '18, first year at Western',
+    'Lives in residence',
+    'Part-time campus job',
+    'No credit score yet',
+    'Friends are already lining up second-year houses',
+  ],
 };
 
 /** Renter Profile share link. Uses the reserved .example domain so it is clearly not real. */
@@ -50,18 +60,47 @@ export const securedCard = {
 
 /* ---------- Lease goal ---------- */
 
-export type LeaseMonth = 'Jan' | 'Feb' | 'Mar' | 'Apr';
+/** Onboarding questions. Answers are prefilled for the demo persona. */
+export const schoolYears = ['1st', '2nd', '3rd', '4th+'] as const;
+export type SchoolYear = (typeof schoolYears)[number];
 
-export const leaseMonths: { id: LeaseMonth; label: string; date: Date }[] = [
-  { id: 'Jan', label: 'January', date: new Date(2027, 0, 1) },
-  { id: 'Feb', label: 'February', date: new Date(2027, 1, 1) },
-  { id: 'Mar', label: 'March', date: new Date(2027, 2, 1) },
-  { id: 'Apr', label: 'April', date: new Date(2027, 3, 1) },
+export const housingOptions = [
+  { id: 'residence', label: 'In residence', question: 'When do you sign your first lease?' },
+  { id: 'renting', label: 'Renting', question: 'When do you sign your next lease?' },
+  { id: 'home', label: 'At home', question: 'When do you plan to sign a lease?' },
+] as const;
+export type Housing = (typeof housingOptions)[number]['id'];
+
+/** Quick picks for the lease date (1st of each month). An exact day can be set too. */
+export const leaseQuickPicks = [
+  { label: 'Jan', iso: '2027-01-01' },
+  { label: 'Feb', iso: '2027-02-01' },
+  { label: 'Mar', iso: '2027-03-01' },
+  { label: 'Apr', iso: '2027-04-01' },
+  { label: 'May', iso: '2027-05-01' },
+  { label: 'Jun', iso: '2027-06-01' },
 ];
+export const DEMO_LEASE_DATE = '2027-02-01';
+export const LEASE_DATE_MAX = '2027-12-31';
 
-/** Days from today to the lease month, minus 30 per advanced demo month. Never negative. */
-export function daysToLease(month: LeaseMonth, monthIndex = 0): number {
-  const target = leaseMonths.find((m) => m.id === month)!.date;
+/** ISO date (YYYY-MM-DD) as a local date, without time-zone drift. */
+export const parseISO = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+export const toISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const formatDate = (iso: string) =>
+  parseISO(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+export const formatMonthYear = (iso: string) => parseISO(iso).toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
+
+export function todayISO() {
+  return toISO(new Date());
+}
+
+/** Days from today to the lease date, minus 30 per advanced demo month. Never negative. */
+export function daysToLease(iso: string, monthIndex = 0): number {
+  const target = parseISO(iso);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days = Math.round((target.getTime() - today.getTime()) / 86_400_000) - 30 * monthIndex;
@@ -70,28 +109,155 @@ export function daysToLease(month: LeaseMonth, monthIndex = 0): number {
 
 /* ---------- Passport stamps (in order) ---------- */
 
-export type StampDef = { id: number; title: string; detail: string; reward?: string };
+export type StampDef = { id: number; title: string; detail: string; reward?: string; how: string; why: string };
 
 export const stampDefs: StampDef[] = [
-  { id: 1, title: 'Set your lease goal', detail: 'Pick your lease month', reward: '$300 Neo Advance, 30 days' },
-  { id: 2, title: 'First on-time payment', detail: 'Repay a Neo Advance on time' },
-  { id: 3, title: 'Open your secured card', detail: 'From a $50 deposit', reward: 'Student Build, $0 while enrolled' },
-  { id: 4, title: 'First statement reported', detail: 'Sent to Equifax and TransUnion' },
-  { id: 5, title: '3-month on-time streak', detail: 'Autopay keeps it going', reward: 'Priority phone support, 30 days' },
-  { id: 6, title: 'First credit score', detail: 'Your score appears' },
-  { id: 7, title: 'Lease Ready', detail: 'Unlocks your Renter Profile', reward: 'Foreign transaction fees back, 30 days' },
-  { id: 8, title: 'Grad: Home Ready', detail: 'Starts your Home Ready passport', reward: 'Grow, first 3 months free' },
+  {
+    id: 1,
+    title: 'Set your lease goal',
+    detail: 'Pick your lease month',
+    reward: '$300 Neo Advance, 30 days',
+    how: 'Verify your school email, pick your lease month and start your Passport.',
+    why: 'A real date makes credit feel urgent. Your countdown shows how much time you have to build.',
+  },
+  {
+    id: 2,
+    title: 'First on-time payment',
+    detail: 'Repay a Neo Advance on time',
+    how: 'Repay a Neo Advance by its due date. It is 0% interest.',
+    why: 'Neo Advance is reported to the credit bureaus, so an on-time repayment starts your payment history.',
+  },
+  {
+    id: 3,
+    title: 'Open your secured card',
+    detail: 'From a $50 deposit',
+    reward: 'Student Build, $0 while enrolled',
+    how: 'Open a secured card from a $50 deposit. Your deposit sets your limit. Autopay in full is on by default.',
+    why: 'A secured card is a real credit card reported to Equifax and TransUnion, with no credit check to get started.',
+  },
+  {
+    id: 4,
+    title: 'First statement reported',
+    detail: 'Sent to Equifax and TransUnion',
+    how: 'Your first statement closes and is reported. Pay before it closes to report low card use.',
+    why: 'Balances are reported around the statement date, not the due date. This is where card use is measured.',
+  },
+  {
+    id: 5,
+    title: '3-month on-time streak',
+    detail: 'Autopay keeps it going',
+    reward: 'Priority phone support, 30 days',
+    how: 'Make three on-time payments in a row. Autopay in full does this for you.',
+    why: 'Payment history is the biggest part of a credit score. Landlords look for it too.',
+  },
+  {
+    id: 6,
+    title: 'First credit score',
+    detail: 'Your score appears',
+    how: 'Keep your accounts in good standing. A score appears once your file has a few months of history.',
+    why: 'Many students have no score at all. Seeing yours, and what moves it, is the first step to managing it.',
+  },
+  {
+    id: 7,
+    title: 'Lease Ready',
+    detail: 'Unlocks your Renter Profile',
+    reward: 'Foreign transaction fees back, 30 days',
+    how: 'Keep your on-time streak going and your card use under 30% until you reach month 6.',
+    why: 'You now have a credit file, on-time payments and low card use: what landlords check before they sign.',
+  },
+  {
+    id: 8,
+    title: 'Grad: Home Ready',
+    detail: 'Starts your Home Ready passport',
+    reward: 'Grow, first 3 months free',
+    how: 'Graduate. Your history moves with you to an unsecured Neo Mastercard.',
+    why: 'The habits that got you Lease Ready now point at a bigger goal: your first home.',
+  },
 ];
 
+export type TickDef = {
+  label: string;
+  when: string;
+  reward: string;
+  stamp: number | null;
+  plan: string;
+  what: string;
+  unlock: { name: string; terms: string };
+  how: string;
+};
+
 /** The path from first account to first mortgage. Each tick unlocks a reward. */
-export const timelineTicks: { label: string; when: string; reward: string; stamp: number | null }[] = [
-  { label: 'Sign up', when: 'Day 1', reward: '$300 Advance trial', stamp: 1 },
-  { label: 'Secured card', when: 'Month 1', reward: 'Student Build $0', stamp: 3 },
-  { label: '3-month streak', when: 'Month 3', reward: 'Priority support', stamp: 5 },
-  { label: 'Lease Ready', when: 'Month 6', reward: 'FX fees back', stamp: 7 },
-  { label: 'Graduation', when: 'Year 4', reward: 'Grow 3 months free', stamp: 8 },
-  { label: 'Home Ready', when: '2 to 5 yrs later', reward: 'Home Ready passport', stamp: null },
-  { label: 'First mortgage', when: 'The goal', reward: 'Neo Mortgage', stamp: null },
+export const timelineTicks: TickDef[] = [
+  {
+    label: 'Sign up',
+    when: 'Day 1',
+    reward: '$300 Advance trial',
+    stamp: 1,
+    plan: 'Student Start, $0 with your school email',
+    what: 'Verify your school email, set your lease goal and get free credit tools from day one.',
+    unlock: { name: '$300 Neo Advance limit', terms: 'A Build feature, free for 30 days. No charge, ends automatically.' },
+    how: 'Start your Passport.',
+  },
+  {
+    label: 'Secured card',
+    when: 'Month 1',
+    reward: 'Student Build $0',
+    stamp: 3,
+    plan: 'Student Build, $0 while enrolled',
+    what: 'Open a secured card from a $50 deposit. It is reported to Equifax and TransUnion from your first limit.',
+    unlock: { name: 'Student Build', terms: '$0 while enrolled, regularly $9.99/mo. Autopay in full, so you never pay interest.' },
+    how: 'Open your secured card from the Passport.',
+  },
+  {
+    label: '3-month streak',
+    when: 'Month 3',
+    reward: 'Priority support',
+    stamp: 5,
+    plan: 'Student Build, $0 while enrolled',
+    what: 'Three on-time card payments in a row.',
+    unlock: { name: 'Priority phone support', terms: 'A Grow perk, free for 30 days. No charge, ends automatically.' },
+    how: 'Keep autopay in full on.',
+  },
+  {
+    label: 'Lease Ready',
+    when: 'Month 6',
+    reward: 'FX fees back',
+    stamp: 7,
+    plan: 'Student Build, $0 while enrolled',
+    what: 'A credit file, an on-time streak and low card use: your Renter Profile is ready to share with landlords.',
+    unlock: { name: 'Foreign transaction fees reimbursed', terms: 'A Grow perk, free for 30 days, timed for reading week. Ends automatically.' },
+    how: 'Keep your streak going and card use under 30%.',
+  },
+  {
+    label: 'Graduation',
+    when: 'Year 4',
+    reward: 'Grow 3 months free',
+    stamp: 8,
+    plan: 'Grow, first 3 months free (or Start, free with payroll)',
+    what: 'Your history moves with you to an unsecured Neo Mastercard, and your Home Ready passport starts.',
+    unlock: { name: 'Grow, first 3 months free', terms: 'Highest limits and Grow perks. Never auto-charges when the free months end.' },
+    how: 'Graduate with your Passport.',
+  },
+  {
+    label: 'Home Ready',
+    when: '2 to 5 yrs after grad',
+    reward: 'Mortgage ready',
+    stamp: null,
+    plan: 'Grow',
+    what: 'Your Home Ready passport guides the next steps: a long on-time history, low card use and saving for a down payment.',
+    unlock: { name: 'Mortgage ready', terms: 'The credit history to apply for your first mortgage.' },
+    how: 'Follow your Home Ready passport after graduation.',
+  },
+  {
+    label: 'First mortgage',
+    when: 'The goal',
+    reward: 'Neo Mortgage',
+    stamp: null,
+    plan: 'Grow',
+    what: 'Buy your first home with Neo Mortgage. One app from your first card to your first home.',
+    unlock: { name: 'Neo Mortgage', terms: 'The end of the path that started with your lease goal.' },
+    how: 'Reach Home Ready, then apply.',
+  },
 ];
 
 /** 10-second tips, shown at the moment they matter. */

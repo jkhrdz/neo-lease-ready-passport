@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Info, Stamp } from 'lucide-react';
+import { ChevronDown, ChevronRight, Info, Stamp } from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
 import {
   currentMonth,
@@ -65,47 +65,66 @@ export function Insights() {
 
 /* ---------- Spending ---------- */
 
+const MONTH_NAMES: Record<(typeof months)[number], string> = {
+  Jun: 'June',
+  Jul: 'July',
+  Aug: 'August',
+  Sep: 'September',
+  Oct: 'October',
+  Nov: currentMonth,
+};
+
 function Spending() {
   const notInDemo = useNotInDemo();
-  const total = spendingByMonth[last];
+  const [sel, setSel] = useState(last);
+  const total = spendingByMonth[sel];
   const max = Math.max(...spendingByMonth);
+  // Category split is illustrative: November's mix, scaled to the selected month
+  const scale = total / spendingByMonth[last];
 
   return (
     <div className="px-5 pt-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-[18px] font-semibold">{currentMonth}</h2>
+        <h2 className="text-[18px] font-semibold">{MONTH_NAMES[months[sel]]}</h2>
         <button type="button" onClick={notInDemo} className="flex h-[34px] items-center gap-1.5 rounded-full bg-card px-3.5 text-[14px]">
           All accounts <ChevronDown size={16} />
         </button>
       </div>
-      <p className="mt-4 text-[28px] font-semibold tracking-tight tabular-nums">{money(total)}</p>
+      <p key={sel} className="animate-fade-in mt-4 text-[28px] font-semibold tracking-tight tabular-nums">{money(total)}</p>
       <p className="text-[15px]">Total spending</p>
 
       <Bars
         series={[spendingByMonth.map((v) => v / max)]}
         colors={[IN_COLOR]}
-        label={`Spending by month. ${currentMonth}: ${money(total)}`}
+        selected={sel}
+        onSelect={setSel}
+        label={`Spending by month. ${MONTH_NAMES[months[sel]]}: ${money(total)}`}
       />
 
       <h3 className="mt-7 text-[18px] font-medium">Categories</h3>
       <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
         {spendingCategories.map((c) => {
-          const pct = Math.round((c.amount / total) * 100);
+          const amount = c.amount * scale;
+          const pct = Math.round((amount / total) * 100);
           return (
-            <li key={c.name} className="px-4 py-3">
-              <div className="flex items-center justify-between text-[15px]">
-                <span className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
-                  {c.name}
+            <li key={c.name}>
+              <button type="button" onClick={notInDemo} className="w-full px-4 py-3 text-left transition-colors hover:bg-card2 active:bg-card2">
+                <span className="flex items-center justify-between text-[15px]">
+                  <span className="flex items-center gap-2.5">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
+                    {c.name}
+                  </span>
+                  <span className="flex items-center gap-1.5 tabular-nums">
+                    {money(amount)} <ChevronRight size={16} className="text-faint" />
+                  </span>
                 </span>
-                <span className="tabular-nums">{money(c.amount)}</span>
-              </div>
-              <div className="mt-2 flex items-center gap-2.5">
-                <div className="h-[5px] flex-1 overflow-hidden rounded-full bg-card2">
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: c.color }} />
-                </div>
-                <span className="w-9 text-right text-[12.5px] text-faint tabular-nums">{pct}%</span>
-              </div>
+                <span className="mt-2 flex items-center gap-2.5">
+                  <span className="h-[5px] flex-1 overflow-hidden rounded-full bg-card2">
+                    <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: c.color }} />
+                  </span>
+                  <span className="w-9 text-right text-[12.5px] text-faint tabular-nums">{pct}%</span>
+                </span>
+              </button>
             </li>
           );
         })}
@@ -118,14 +137,15 @@ function Spending() {
 
 function CashFlow() {
   const notInDemo = useNotInDemo();
-  const inNow = moneyInByMonth[last];
-  const outNow = moneyOutByMonth[last];
+  const [sel, setSel] = useState(last);
+  const inSel = moneyInByMonth[sel];
+  const outSel = moneyOutByMonth[sel];
   const max = Math.max(...moneyInByMonth, ...moneyOutByMonth);
 
   return (
     <div className="px-5 pt-5">
-      <h2 className="text-[18px] font-semibold">{currentMonth}</h2>
-      <p className="mt-4 text-[28px] font-semibold tracking-tight tabular-nums">{money(inNow - outNow)}</p>
+      <h2 className="text-[18px] font-semibold">{MONTH_NAMES[months[sel]]}</h2>
+      <p key={sel} className="animate-fade-in mt-4 text-[28px] font-semibold tracking-tight tabular-nums">{money(inSel - outSel)}</p>
       <button type="button" onClick={notInDemo} className="flex items-center gap-1.5 text-[15px]">
         Net cash flow <Info size={17} />
       </button>
@@ -133,26 +153,28 @@ function CashFlow() {
       <Bars
         series={[moneyInByMonth.map((v) => v / max), moneyOutByMonth.map((v) => v / max)]}
         colors={[IN_COLOR, OUT_COLOR]}
-        label={`Money in and out by month. ${currentMonth}: in ${money(inNow)}, out ${money(outNow)}`}
+        selected={sel}
+        onSelect={setSel}
+        label={`Money in and out by month. ${MONTH_NAMES[months[sel]]}: in ${money(inSel)}, out ${money(outSel)}`}
       />
 
-      <div className="mt-6 rounded-2xl bg-card px-5 py-5">
-        <p className="text-[16px] font-medium">Account activity</p>
-        <div className="mt-4 flex justify-between">
-          <div>
-            <p className="text-[19px] font-semibold tabular-nums">{money(inNow)}</p>
-            <p className="mt-1 flex items-center gap-2 text-[14.5px] text-muted">
+      <button type="button" onClick={notInDemo} className="mt-6 block w-full rounded-2xl bg-card px-5 py-5 text-left transition-colors active:bg-card2">
+        <span className="block text-[16px] font-medium">Account activity</span>
+        <span className="mt-4 flex justify-between">
+          <span>
+            <span className="block text-[19px] font-semibold tabular-nums">{money(inSel)}</span>
+            <span className="mt-1 flex items-center gap-2 text-[14.5px] text-muted">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: IN_COLOR }} /> Money in
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[19px] font-semibold tabular-nums">{money(outNow)}</p>
-            <p className="mt-1 flex items-center justify-end gap-2 text-[14.5px] text-muted">
+            </span>
+          </span>
+          <span className="text-right">
+            <span className="block text-[19px] font-semibold tabular-nums">{money(outSel)}</span>
+            <span className="mt-1 flex items-center justify-end gap-2 text-[14.5px] text-muted">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: OUT_COLOR }} /> Money out
-            </p>
-          </div>
-        </div>
-      </div>
+            </span>
+          </span>
+        </span>
+      </button>
 
       <h3 className="mt-7 text-[18px] font-medium">Transactions</h3>
       <ul className="-mx-[4px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
@@ -163,7 +185,6 @@ function CashFlow() {
     </div>
   );
 }
-
 /* ---------- Credit Score ---------- */
 
 function CreditScore() {
@@ -269,33 +290,52 @@ function ScoreArt() {
 
 /* ---------- Shared bar chart ---------- */
 
-function Bars({ series, colors, label }: { series: number[][]; colors: string[]; label: string }) {
+function Bars({
+  series,
+  colors,
+  label,
+  selected,
+  onSelect,
+}: {
+  series: number[][];
+  colors: string[];
+  label: string;
+  selected: number;
+  onSelect: (i: number) => void;
+}) {
   const H = 150;
   return (
     <figure aria-label={label} className="mt-6">
-      <div className="flex items-end gap-3" style={{ height: H }}>
+      <div className="flex items-end gap-1" style={{ height: H }}>
         {months.map((m, i) => {
-          const current = i === last;
+          const on = i === selected;
           return (
-            <div key={m} className="flex h-full flex-1 items-end justify-center gap-[3px]">
+            <button
+              key={m}
+              type="button"
+              onClick={() => onSelect(i)}
+              aria-label={`Show ${m}`}
+              aria-pressed={on}
+              className="flex h-full flex-1 items-end justify-center gap-[3px] rounded-t-md px-1"
+            >
               {series.map((s, si) => (
-                <div
+                <span
                   key={si}
-                  className="flex-1 rounded-t-[3px] transition-all"
+                  className="block flex-1 rounded-t-[3px] transition-all"
                   style={{
                     height: Math.max(4, s[i] * H),
                     background: colors[si],
-                    opacity: current ? 1 : 0.32,
+                    opacity: on ? 1 : 0.32,
                   }}
                 />
               ))}
-            </div>
+            </button>
           );
         })}
       </div>
-      <div className="mt-2 flex gap-3">
+      <div className="mt-2 flex gap-1">
         {months.map((m, i) => (
-          <span key={m} className={`flex-1 text-center text-[13px] ${i === last ? 'text-fg' : 'text-faint'}`}>
+          <span key={m} className={`flex-1 text-center text-[13px] ${i === selected ? 'text-fg' : 'text-faint'}`}>
             {m}
           </span>
         ))}

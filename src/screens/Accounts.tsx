@@ -1,8 +1,29 @@
-import { ArrowLeftRight, ArrowUp, BellRing, ChevronRight, Plus, Search, Send, Sparkles, User } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowDownToLine,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpFromLine,
+  BellRing,
+  ChevronRight,
+  DollarSign,
+  Eye,
+  EyeOff,
+  Link2,
+  Plus,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  User,
+  type LucideIcon,
+} from 'lucide-react';
 import { useDemo, useNotInDemo } from '../state/DemoContext';
 import { chequing, money, persona, plans, products, securedCard } from '../data/content';
 import { chequingTxns } from '../state/demo';
-import { MiniCard, ProductArt } from '../components/Art';
+import { ProductArt } from '../components/Art';
+import { Sheet } from '../components/Sheet';
+import { CheckPill } from './passport/Onboarding';
 import { useOpenStatement } from './passport/Statement';
 import { TxnRow } from '../components/TxnRow';
 
@@ -24,51 +45,81 @@ export function TopRow() {
   );
 }
 
-const ACTIONS = [
-  { label: 'Pay', Icon: ArrowUp, primary: true },
-  { label: 'Add funds', Icon: Plus },
-  { label: 'Move funds', Icon: ArrowLeftRight },
-  { label: 'Send', Icon: Send },
-];
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
+}
+
+/** Black rounded icon tile with a solid dollar disc, like the app's account rows. */
+function AccountIcon() {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black">
+      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/85">
+        <DollarSign size={15} strokeWidth={2.8} className="text-black" />
+      </span>
+    </span>
+  );
+}
+
+type SheetKind = 'add' | 'move' | null;
+const SHEETS: Record<'add' | 'move', { title: string; rows: { Icon: LucideIcon; title: string; sub: string }[] }> = {
+  add: {
+    title: 'Add funds',
+    rows: [
+      { Icon: Link2, title: 'Linked bank account', sub: 'Up to $100,000 within 5 business days.' },
+      { Icon: ArrowDownToLine, title: 'Request Interac e-Transfer', sub: 'Up to $3,000 within 30 minutes.' },
+    ],
+  },
+  move: {
+    title: 'Move funds',
+    rows: [
+      { Icon: ArrowUpFromLine, title: 'Withdraw', sub: 'Transfer funds to an external account.' },
+      { Icon: ArrowLeftRight, title: 'Move within Neo', sub: 'Add Neo accounts to transfer funds.' },
+    ],
+  },
+};
 
 export function Accounts() {
   const { state, push } = useDemo();
   const notInDemo = useNotInDemo();
   const openStatement = useOpenStatement();
+  const [hidden, setHidden] = useState(false);
+  const [sheet, setSheet] = useState<SheetKind>(null);
+  const amt = (n: number) => (hidden ? '••••' : money(n));
+
+  const ACTIONS: { label: string; Icon: LucideIcon; primary?: boolean; onClick: () => void }[] = [
+    { label: 'Pay', Icon: ArrowUp, primary: true, onClick: notInDemo },
+    { label: 'Add funds', Icon: Plus, onClick: () => setSheet('add') },
+    { label: 'Move funds', Icon: ArrowLeftRight, onClick: () => setSheet('move') },
+    { label: 'Send', Icon: Send, onClick: notInDemo },
+  ];
 
   return (
     <div className="pb-4">
       <TopRow />
 
-      <div className="px-[16px] pt-6">
-        <h1 className="text-[24px] font-semibold text-[#e2e2e2]">Welcome, {persona.firstName}</h1>
-        <p className="mt-1 text-[15.5px]">Glad you&rsquo;re here. Let&rsquo;s find your next move.</p>
-      </div>
-
-      {/* Statement-day notification, until the first statement is reported */}
-      {state.card && !state.stamps.includes(4) && (
+      <div className="flex items-center gap-3 px-[16px] pt-6">
+        <h1 className="text-[26px] font-semibold text-[#e2e2e2]">
+          {greeting()}, {persona.firstName}
+        </h1>
         <button
           type="button"
-          onClick={openStatement}
-          className="animate-fade-in mx-[16px] mt-5 flex w-[calc(100%-32px)] items-center gap-3 rounded-2xl border border-now/50 bg-now/10 px-4 py-3.5 text-left"
+          onClick={() => setHidden((h) => !h)}
+          aria-label={hidden ? 'Show balances' : 'Hide balances'}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-card2 text-muted"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-now/20 text-now">
-            <BellRing size={20} />
-          </span>
-          <span className="flex-1">
-            <span className="block text-[15px] font-medium">Your statement closes in 3 days</span>
-            <span className="block text-[13.5px] text-muted">Check your card use before it closes</span>
-          </span>
-          <ChevronRight size={20} className="text-muted" />
+          {hidden ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
-      )}
+      </div>
 
       {/* Quick actions */}
-      <div className="grid grid-cols-4 gap-2.5 px-[16px] pt-7">
-        {ACTIONS.map(({ label, Icon, primary }) => (
-          <button key={label} type="button" onClick={notInDemo} className="flex flex-col items-center gap-2">
+      <div className="grid grid-cols-4 gap-2.5 px-[16px] pt-6">
+        {ACTIONS.map(({ label, Icon, primary, onClick }) => (
+          <button key={label} type="button" onClick={onClick} className="flex flex-col items-center gap-2">
             <span
-              className={`flex h-[60px] w-full items-center justify-center rounded-2xl ${primary ? 'bg-white text-black' : 'bg-card2 text-white'}`}
+              className={`flex h-[60px] w-full items-center justify-center rounded-2xl transition-colors ${
+                primary ? 'bg-white text-black active:bg-white/80' : 'bg-card2 text-white active:bg-line'
+              }`}
             >
               {primary ? (
                 <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-black text-white">
@@ -83,44 +134,68 @@ export function Accounts() {
         ))}
       </div>
 
-      {/* Your account */}
-      <button
-        type="button"
-        onClick={() => push('chequing')}
-        className="mx-[16px] mt-7 flex w-[calc(100%-32px)] items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2"
-      >
-        <ProductArt kind="chequing" />
-        <span className="flex flex-1 items-center gap-2 px-4 py-4">
-          <span className="flex-1">
-            <span className="block text-[16px]">{chequing.name}</span>
-            <span className="block text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
-          </span>
-          <span className="text-[17px] font-medium tabular-nums">{money(state.chequingBalance)}</span>
-          <ChevronRight size={20} className="text-muted" />
-        </span>
-      </button>
-
-      {/* Secured card, once opened from the Passport */}
-      {state.card && (
+      {/* Statement-day notice, in the app's "pick up where you left off" style */}
+      {state.card && !state.stamps.includes(4) && (
         <button
           type="button"
           onClick={openStatement}
-          className="animate-fade-in mx-[16px] mt-2.5 flex w-[calc(100%-32px)] items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2"
+          className="animate-fade-in mx-[16px] mt-6 flex w-[calc(100%-32px)] items-start gap-3.5 rounded-2xl bg-card px-4 py-4 text-left active:bg-card2"
         >
-          <span className="flex w-[78px] shrink-0 items-center justify-center bg-[#3a3a3a]">
-            <MiniCard tone="dark" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black">
+            <BellRing size={19} />
           </span>
-          <span className="flex flex-1 items-center gap-2 px-4 py-4">
+          <span className="flex-1">
+            <span className="block text-[16px]">Your statement closes in 3 days</span>
+            <span className="mt-0.5 block text-[14px] text-muted">Check your card use before it closes.</span>
+            <span className="mt-2 flex items-center gap-1.5 text-[15px] text-link">
+              Review <ArrowRight size={17} />
+            </span>
+          </span>
+        </button>
+      )}
+
+      {/* Chequing group */}
+      <div className="mx-[16px] mt-6 overflow-hidden rounded-2xl bg-card">
+        <div className="flex items-center justify-between px-4 pb-1 pt-4 text-[15.5px] text-muted">
+          <span>Chequing</span>
+          <span className="tabular-nums">{amt(state.chequingBalance)}</span>
+        </div>
+        <button type="button" onClick={() => push('chequing')} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-card2">
+          <AccountIcon />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px]">{chequing.name}</span>
+            {state.plan === 'Essentials' ? (
+              <span className="mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black px-3 py-1 text-[13px]">
+                <ShieldCheck size={15} className="text-link" /> Unlock Neo Advance
+              </span>
+            ) : (
+              <span className="block text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
+            )}
+          </span>
+          <span className="text-[16px] tabular-nums">{amt(state.chequingBalance)}</span>
+          <ChevronRight size={18} className="text-faint" />
+        </button>
+      </div>
+
+      {/* Credit group, once the card is open */}
+      {state.card && (
+        <div className="animate-fade-in mx-[16px] mt-2.5 overflow-hidden rounded-2xl bg-card">
+          <div className="flex items-center justify-between px-4 pb-1 pt-4 text-[15.5px] text-muted">
+            <span>Credit</span>
+            <span className="tabular-nums">{amt(state.card.balance)}</span>
+          </div>
+          <button type="button" onClick={openStatement} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-card2">
+            <AccountIcon />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[16px]">{state.card.secured === false ? 'Neo Mastercard' : securedCard.name}</span>
               <span className="block text-[13.5px] text-muted">
-                {money(state.card.limit - state.card.balance)} available of {money(state.card.limit)}
+                {amt(state.card.limit - state.card.balance)} available of {amt(state.card.limit)}
               </span>
             </span>
-            <span className="text-[17px] font-medium tabular-nums">{money(state.card.balance)}</span>
-            <ChevronRight size={20} className="text-muted" />
-          </span>
-        </button>
+            <span className="text-[16px] tabular-nums">{amt(state.card.balance)}</span>
+            <ChevronRight size={18} className="text-faint" />
+          </button>
+        </div>
       )}
 
       {/* Recent transactions */}
@@ -131,28 +206,35 @@ export function Accounts() {
         </button>
       </div>
       <ul className="mx-[16px] mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-card">
-        {chequingTxns(state).slice(0, 4).map((t) => (
-          <TxnRow key={t.id} t={t} />
-        ))}
+        {chequingTxns(state)
+          .slice(0, 4)
+          .map((t) => (
+            <TxnRow key={t.id} t={t} />
+          ))}
       </ul>
 
       {/* Products */}
       <div className="mt-7 space-y-2.5 px-[16px]">
         {products.map((p) => (
-          <button key={p.id} type="button" onClick={notInDemo} className="flex w-full items-stretch overflow-hidden rounded-2xl bg-card text-left">
+          <button key={p.id} type="button" onClick={notInDemo} className="flex w-full items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2">
             <ProductArt kind={p.art} />
             <span className="flex flex-1 items-start gap-2 px-4 py-4">
               <span className="flex-1">
                 <span className="block text-[16px]">{p.name}</span>
                 <span className="mt-0.5 block text-[14px] leading-snug text-muted">{p.blurb}</span>
+                {p.id === 'savings' && (
+                  <span className="mt-2.5 inline-flex">
+                    <CheckPill>Ready to open</CheckPill>
+                  </span>
+                )}
               </span>
               <ChevronRight size={20} className="mt-0.5 text-white" />
             </span>
           </button>
         ))}
 
-        <button type="button" onClick={notInDemo} className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-card text-[16px] font-medium">
-          <Search size={20} strokeWidth={2.4} /> View all products
+        <button type="button" onClick={notInDemo} className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-card text-[16.5px] font-medium active:bg-card2">
+          <Plus size={22} strokeWidth={2.2} /> Add account
         </button>
       </div>
 
@@ -172,6 +254,35 @@ export function Accounts() {
           <span className="absolute bottom-6 right-5 h-9 w-9 rounded-full bg-white/80" />
         </div>
       </div>
+
+      {/* Add funds / Move funds, as in the real app */}
+      {sheet && (
+        <Sheet open onClose={() => setSheet(null)} title={SHEETS[sheet].title}>
+          <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl bg-card2">
+            {SHEETS[sheet].rows.map(({ Icon, title, sub }) => (
+              <li key={title}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSheet(null);
+                    notInDemo();
+                  }}
+                  className="flex w-full items-center gap-3.5 px-4 py-4 text-left active:bg-line"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black">
+                    <Icon size={20} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-[16px]">{title}</span>
+                    <span className="block text-[13.5px] text-muted">{sub}</span>
+                  </span>
+                  <ChevronRight size={18} className="text-muted" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
     </div>
   );
 }

@@ -5,8 +5,8 @@ import { cash, essentialsFees, money, persona, plans, rentSplit } from '../data/
 type Status = 'Paid' | 'Pending' | 'Due';
 
 const STATUS_STYLE: Record<Status, string> = {
-  Paid: 'bg-done/15 text-done',
-  Pending: 'bg-now/20 text-now',
+  Paid: 'bg-black text-white',
+  Pending: 'bg-accent text-white rounded-md',
   Due: 'bg-card2 text-muted',
 };
 

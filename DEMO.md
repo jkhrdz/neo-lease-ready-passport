@@ -18,8 +18,8 @@ Tick each box. If anything looks wrong, note the step number.
 
 ### A. The Neo app (Part A)
 
-1. [ ] Reset demo. You land on **Accounts**: "Welcome, Jordan", $0.00 rewards pill, Pay / Add funds / Move funds / Send.
-2. [ ] Neo Chequing shows **$642.18** and "Essentials plan".
+1. [ ] Reset demo. The **Meet Jordan** intro appears (first year at Western, residence, campus job, no score). Tap **Start demo**. You land on **Accounts**: "Evening, Jordan" (changes with time of day), eye button hides balances, Pay / Add funds / Move funds / Send. **Add funds** and **Move funds** open option sheets.
+2. [ ] The Chequing card shows **$642.18** with an "Unlock Neo Advance" pill (Essentials). Tap any transaction: "Not connected in this demo".
 3. [ ] Tap **Neo Chequing**: balance, View details, Add funds, Move funds, full transactions. Back arrow returns.
 4. [ ] Tap **Pay** (or any product card): a "Not connected in this demo" message appears and fades.
 5. [ ] Scroll down: Neo Mastercard, Neo Savings, View all products, Refer and earn.
@@ -31,8 +31,10 @@ Tick each box. If anything looks wrong, note the step number.
 
 ### B. The Passport (Part B)
 
-11. [ ] Tap **Passport**: "Get lease ready", verified school email, lease months, Student Start $0. "Start my Passport" is greyed out.
-12. [ ] Tap **Feb**: countdown shows the days to February 1, 2027. Button turns white.
+11. [ ] Tap **Passport**: "Get lease ready", verified school email, year (1st) and housing (In residence) already picked, lease months Jan to Jun, exact date, Student Start $0. "Start my Passport" is greyed out.
+12. [ ] Tap **Feb**: the date becomes Feb 1, 2027 with a live day countdown. Change the exact date to fine-tune the day. Button turns white.
+12b. [ ] After starting, tap the **countdown card** on Passport home: "Your lease goal" sheet with days, date, year, housing, when Lease Ready lands, and Change date.
+12c. [ ] Insights: tap a different month's bar; the month name and totals change.
 13. [ ] Tap **Start my Passport**: celebration "Lease goal set", unlocked **$300 Neo Advance limit, free for 30 days**. Tap Continue.
 14. [ ] Passport home: countdown, Level 1, 1 of 8 stamps, trial card (30d), amber **Now** card "Open your secured card", Your path (ends at First mortgage), 10-second tip, Stamps list.
 15. [ ] Check Payments now says **"e-Transfers are free on Student Start."**
@@ -65,8 +67,8 @@ Tick each box. If anything looks wrong, note the step number.
 
 | # | Time | Do this | Say this (short) |
 |---|---|---|---|
-| 1 | 0:00 | Start on **Accounts**. Tap **Passport** in the centre of the tab bar. | "This is Jordan, a first-year at Western, on Neo today. The Passport sits right in the app." |
-| 2 | 0:08 | Point at the verified email. Tap **Feb**. Tap **Start my Passport**. | "School email is verified, so Student Start is free. Jordan signs a lease in February: 65 days." |
+| 1 | 0:00 | Start on the **Meet Jordan** intro. Tap **Start demo**, then **Passport** in the centre of the tab bar. | "This is Jordan, a first-year at Western, on Neo's free plan. The Passport sits right in the app." |
+| 2 | 0:08 | Point at the verified email and the prefilled year and housing. Tap **Feb** (or **Jun** to show "on track"). Tap **Start my Passport**. | "School email is verified, so Student Start is free. Jordan tells us when the lease gets signed." |
 | 3 | 0:18 | On the celebration, point at **Unlocked**. Tap **Continue**. | "Each milestone unlocks a higher-plan feature for 30 days. No charge, ends on its own." |
 | 4 | 0:25 | Point at the countdown, the Now card, then swipe **Your path** to **First mortgage**. | "One next step at a time, on a path from first card to first home." |
 | 5 | 0:35 | Tap **Open my card**. Tap **$300**. Point at **$0 while enrolled** and **Autopay**. Tap **Open card**. Continue. | "A real secured card. Free while enrolled, autopay in full, so no interest, ever." |

@@ -6,6 +6,7 @@ import { TabBar } from './components/TabBar';
 import { DemoPanel } from './components/DemoPanel';
 import { Toast } from './components/Toast';
 import { Celebration } from './components/Celebration';
+import { IntroOverlay } from './components/IntroOverlay';
 import { Passport } from './screens/passport/Passport';
 import { OpenCard } from './screens/passport/OpenCard';
 import { Statement } from './screens/passport/Statement';
@@ -52,7 +53,10 @@ function Shell() {
       </main>
       <TabBar />
       <Toast />
+      {/* Sheets portal in here so they cover the whole phone screen */}
+      <div id="overlay-root" />
       <Celebration />
+      <IntroOverlay />
       <DemoPanel />
     </div>
   );

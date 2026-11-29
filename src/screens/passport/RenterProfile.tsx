@@ -47,11 +47,11 @@ export function RenterProfile() {
           <p className="mt-1.5 text-[15px] leading-snug text-muted">Share it when you apply. You choose what landlords see.</p>
 
           {/* What the landlord sees */}
-          <p className="mt-6 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-faint">
+          <p className="mt-6 flex items-center gap-1.5 text-[14px] text-muted">
             <Eye size={14} /> What landlords see
           </p>
           <div className="mt-2 overflow-hidden rounded-3xl bg-card">
-            <div className="flex items-center gap-3 bg-[linear-gradient(135deg,#123528,#0d1f18)] px-4 py-4">
+            <div className="flex items-center gap-3 bg-card2 px-4 py-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-done text-white">
                 <Stamp size={22} strokeWidth={2.2} />
               </span>
@@ -59,7 +59,7 @@ export function RenterProfile() {
                 <span className="block text-[17px] font-semibold">{persona.displayName}</span>
                 <span className="block text-[13.5px] text-muted">Student, {persona.school}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-done px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-white">
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-black px-2.5 py-1 text-[12.5px] text-white"><Check size={13} strokeWidth={2.8} className="text-pos" />
                 Lease Ready
               </span>
             </div>

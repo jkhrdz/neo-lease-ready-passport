@@ -3,7 +3,7 @@ import { ArrowRight, Gift, Stamp } from 'lucide-react';
 import { useDemo } from '../state/DemoContext';
 import { celebrationDefs, stampDefs } from '../data/content';
 
-const CONFETTI_COLORS = ['#ffffff', '#23a77a', '#f5a524', '#5c9dff', '#b56cf0'];
+const CONFETTI_COLORS = ['#ffffff', '#23a77a', '#5c9dff', '#9cc3ff'];
 
 /** Full-screen moment when a stamp is earned. Quick: stamp lands in ~400 ms. */
 export function Celebration() {
@@ -37,7 +37,7 @@ export function Celebration() {
       role="dialog"
       aria-modal="true"
       aria-label={`Stamp earned: ${def.title}`}
-      className="animate-fade-in absolute inset-0 z-[55] flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_28%,#123528_0%,#000_62%)]"
+      className="animate-fade-in absolute inset-0 z-[55] flex flex-col overflow-hidden bg-bg"
     >
       {/* Confetti */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -75,18 +75,18 @@ export function Celebration() {
         </div>
 
         <div className="celebrate-rise mt-6">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-done">Stamp earned</p>
+          <p className="text-[15px] font-medium text-done">Stamp earned</p>
           <h2 className="mt-1.5 text-[28px] font-semibold leading-tight tracking-tight">{def.title}</h2>
           <p className="mt-2 text-[15.5px] leading-snug text-muted">{def.body}</p>
         </div>
 
         {def.unlock && (
           <div className="celebrate-rise mt-5 flex w-full items-start gap-3 rounded-2xl bg-card px-4 py-3.5 text-left [animation-delay:120ms]">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-now/20 text-now">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black text-white">
               <Gift size={20} />
             </span>
             <span>
-              <span className="block text-[12px] font-semibold uppercase tracking-wide text-now">Unlocked</span>
+              <span className="block text-[13px] text-muted">Unlocked</span>
               <span className="block text-[16px] font-semibold">{def.unlock.name}</span>
               <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{def.unlock.terms}</span>
             </span>
@@ -96,7 +96,7 @@ export function Celebration() {
         <div className="celebrate-rise mt-3 flex w-full items-start gap-3 rounded-2xl border border-line px-4 py-3.5 text-left [animation-delay:200ms]">
           <ArrowRight size={18} className="mt-0.5 shrink-0 text-muted" />
           <span>
-            <span className="block text-[12px] font-semibold uppercase tracking-wide text-faint">Next rung</span>
+            <span className="block text-[13px] text-muted">Next step</span>
             <span className="block text-[14.5px] leading-snug">{def.next}</span>
           </span>
         </div>

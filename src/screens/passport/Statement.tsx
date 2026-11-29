@@ -43,7 +43,7 @@ export function Statement() {
         <div className="px-5">
           {!paid ? (
             <>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-now/20 text-now">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-black text-white">
                 <BellRing size={22} />
               </span>
               <h1 className="mt-4 text-[26px] font-semibold leading-tight tracking-tight">Your statement closes in 3 days</h1>
@@ -68,7 +68,7 @@ export function Statement() {
             <div className="flex items-end justify-between">
               <span>
                 <span className="block text-[13px] text-muted">{paid ? 'Card use at statement' : 'Card use right now'}</span>
-                <span className={`block text-[40px] font-semibold leading-none tracking-tight tabular-nums ${paid ? 'text-done' : 'text-now'}`}>
+                <span className={`block text-[40px] font-semibold leading-none tracking-tight tabular-nums ${paid ? 'text-done' : 'text-fg'}`}>
                   {nowUse}%
                 </span>
               </span>
@@ -98,15 +98,20 @@ export function Statement() {
                   aria-label="Payment amount"
                   className="what-if mt-3 w-full"
                 />
-                <p className={`mt-2 text-[14px] ${band === 'under' ? 'text-done' : 'text-now'}`}>
+                <p className={`mt-2 text-[14px] ${band === 'under' ? 'text-done' : 'text-muted'}`}>
                   Reports {afterLabel}% card use, {bandText}
                 </p>
               </div>
 
               {/* Tip */}
-              <div className="mt-3 flex gap-3 rounded-2xl bg-[#1b2a4a] px-4 py-3.5">
-                <Lightbulb size={18} className="mt-0.5 shrink-0 text-accent-soft" />
-                <p className="text-[14px] leading-snug">{tips.statement}</p>
+              <div className="mt-3 flex items-start gap-3.5 rounded-2xl bg-card px-4 py-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black">
+                  <Lightbulb size={19} />
+                </span>
+                <span>
+                  <span className="block text-[16px]">Good to know</span>
+                  <span className="mt-0.5 block text-[14px] leading-snug text-muted">{tips.statement}</span>
+                </span>
               </div>
             </>
           )}
@@ -152,14 +157,14 @@ function UseBar({
   previewLabel?: string;
   previewUnder?: boolean;
 }) {
-  const color = use < 30 ? 'bg-done' : 'bg-now';
+  const color = use < 30 ? 'bg-done' : 'bg-white/80';
   return (
     <div className="mt-4">
       <div className="relative h-[12px] overflow-hidden rounded-full bg-card2">
         <div className={`absolute inset-y-0 left-0 rounded-full ${color} transition-[width] duration-500`} style={{ width: `${Math.min(use, 100)}%` }} />
         {preview !== null && (
           <div
-            className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-200 ${previewUnder ? 'bg-done' : 'bg-now/60'}`}
+            className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-200 ${previewUnder ? 'bg-done' : 'bg-white/40'}`}
             style={{ width: `${Math.max(preview, 0)}%` }}
           />
         )}
@@ -168,7 +173,7 @@ function UseBar({
       <div className="relative mt-1.5 h-4 text-[12px] text-muted">
         <span className="absolute left-[30%] -translate-x-1/2">30%</span>
         {preview !== null && (
-          <span className={`absolute right-0 ${previewUnder ? 'text-done' : 'text-now'}`}>After paying: {previewLabel ?? preview}%</span>
+          <span className={`absolute right-0 ${previewUnder ? 'text-done' : 'text-muted'}`}>After paying: {previewLabel ?? preview}%</span>
         )}
       </div>
     </div>
