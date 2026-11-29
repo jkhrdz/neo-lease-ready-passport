@@ -23,7 +23,7 @@ export function GlobalSheet() {
 }
 
 function SheetBody({ spec, onClose }: { spec: SheetSpec; onClose: () => void }) {
-  const { openSheet, push, showToast } = useDemo();
+  const { openSheet, push, showToast, dispatch } = useDemo();
 
   if (spec.kind === 'info') {
     return (
@@ -43,7 +43,8 @@ function SheetBody({ spec, onClose }: { spec: SheetSpec; onClose: () => void }) 
           type="button"
           onClick={() => {
             onClose();
-            if (spec.cta) showToast(spec.cta.done);
+            if (spec.cta?.action === 'firstMortgage') dispatch({ type: 'firstMortgage' });
+            else if (spec.cta) showToast(spec.cta.done);
           }}
           className="mt-5 h-[50px] w-full rounded-2xl bg-white text-[16px] font-medium text-black"
         >

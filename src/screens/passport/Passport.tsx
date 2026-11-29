@@ -8,6 +8,7 @@ import { Onboarding } from './Onboarding';
 import { Timeline } from './Timeline';
 import { useOpenStatement } from './Statement';
 import { MilestoneSheet, type MilestoneRef, type MilestoneStatus } from './MilestoneSheet';
+import type { SheetSpec } from '../../state/sheets';
 import { GoalSheet } from './GoalSheet';
 
 /** Passport tab: onboarding until started, then Passport home. */
@@ -32,7 +33,7 @@ export function DonePill({ label = 'Done' }: { label?: string }) {
 }
 
 function PassportHome() {
-  const { state, push } = useDemo();
+  const { state, push, openSheet } = useDemo();
   const openStatement = useOpenStatement();
   const leaseDate = state.leaseDate!;
   const days = daysToLease(leaseDate, state.monthIndex);
@@ -48,6 +49,10 @@ function PassportHome() {
     if (a === 'openCard') return push('openCard');
     if (a === 'statement') return openStatement();
     if (a === 'renter') return push('renter');
+    if (a === 'rentSplit') return push('rentSplit');
+    if (a === 'memberships') return push('memberships');
+    if (a === 'savings') return openSheet(DOWN_PAYMENT);
+    if (a === 'mortgage') return openSheet(mortgageSheet(state.streakMonths));
   };
 
   const stampStatus = (id: number): MilestoneStatus =>
@@ -81,7 +86,17 @@ function PassportHome() {
       >
         <span className="flex items-start justify-between">
           <span>
-            {graduated ? (
+            {state.stamps.includes(13) ? (
+              <>
+                <span className="block text-[30px] font-semibold leading-tight tracking-tight">Welcome home</span>
+                <span className="mt-1.5 block text-[15px]">Your Passport is complete</span>
+              </>
+            ) : state.stamps.includes(12) ? (
+              <>
+                <span className="block text-[30px] font-semibold leading-tight tracking-tight">Home Ready</span>
+                <span className="mt-1.5 block text-[15px]">Next: your first mortgage</span>
+              </>
+            ) : graduated ? (
               <>
                 <span className="block text-[30px] font-semibold leading-tight tracking-tight">Graduated</span>
                 <span className="mt-1.5 block text-[15px]">Next goal: your first home</span>
@@ -152,7 +167,7 @@ function PassportHome() {
 
       {/* The one thing to do now */}
       <section className="mx-4 mt-3 rounded-3xl bg-card px-5 py-4">
-        <NowBadge />
+        {now.stamp === null ? <span className="inline-flex"><DonePill label="Complete" /></span> : <NowBadge />}
         <h2 className="mt-2.5 text-[19px] font-semibold leading-snug">{now.title}</h2>
         <p className="mt-1 text-[14.5px] leading-snug text-muted">{now.body}</p>
         {now.cta && (
@@ -244,6 +259,42 @@ function PassportHome() {
       />
     </div>
   );
+}
+
+/** After graduation: start saving toward a down payment. */
+const DOWN_PAYMENT: SheetSpec = {
+  kind: 'info',
+  title: 'Down payment goal',
+  body: 'Set a goal in Neo Savings and add to it every month. Two years of saving and on-time payments after graduation make you Home Ready.',
+  cta: { label: 'Open Neo Savings', done: 'Down payment goal set' },
+};
+
+/** Neo Mortgage options, as in the real app. "Buying a home" leads to the final stamp. */
+function mortgageSheet(streak: number): SheetSpec {
+  return {
+    kind: 'list',
+    title: 'Neo Mortgage',
+    body: 'What can we help you with? Neo Mortgage is not available for properties in Quebec.',
+    items: [
+      {
+        title: 'Buying a home',
+        sub: 'Get pre-approved for your first home',
+        open: {
+          kind: 'info',
+          title: 'Buying a home',
+          body: 'A Neo Mortgage specialist reviews your history, savings and income, then tells you how much you can borrow.',
+          rows: [
+            { label: 'On-time streak', value: `${streak} months` },
+            { label: 'Credit file', value: 'Equifax and TransUnion' },
+            { label: 'Card use', value: 'Under 30%' },
+          ],
+          cta: { label: 'Get pre-approved', done: 'Pre-approved for your first home', action: 'firstMortgage' },
+        },
+      },
+      { title: 'Renewing my mortgage', sub: 'For a mortgage you already have', open: { kind: 'info', title: 'Renewing my mortgage', body: 'Bring your mortgage to Neo when it comes up for renewal.' } },
+      { title: 'Refinancing my mortgage', sub: 'Change your rate or term', open: { kind: 'info', title: 'Refinancing my mortgage', body: 'A specialist can walk you through refinancing options.' } },
+    ],
+  };
 }
 
 /** Today plus n months, as an ISO date (used to estimate when Lease Ready lands). */

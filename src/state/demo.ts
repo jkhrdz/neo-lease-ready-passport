@@ -71,6 +71,11 @@ export const SCORE_MONTH = 4;
 export const LEASE_READY_MONTH = 6;
 export const STREAK_FOR_STAMP = 3;
 export const DEMO_DEPOSIT = 300;
+export const YEAR_1 = 12;
+export const YEAR_2 = 24;
+export const YEAR_3 = 36;
+export const GRAD_MONTH = 44;
+export const HOME_READY_MONTH = GRAD_MONTH + 24; // two years after graduation
 
 /**
  * Statement alert numbers. Pays down to a round balance just under 30% of the limit.
@@ -94,6 +99,8 @@ export type Action =
   | { type: 'statementDue' }
   | { type: 'payStatement'; amount: number }
   | { type: 'advanceMonth' }
+  | { type: 'advanceYear' }
+  | { type: 'firstMortgage' }
   | { type: 'jumpLeaseReady' }
   | { type: 'jumpGraduation' }
   | { type: 'setScoreOnProfile'; value: boolean }
@@ -174,11 +181,12 @@ export function reducer(state: DemoState, action: Action): DemoState {
     }
 
     case 'advanceMonth': {
-      if (!state.passportStarted || state.stamps.includes(8)) return state;
+      if (!state.passportStarted || state.stamps.includes(12)) return state;
       const monthIndex = state.monthIndex + 1;
-      let { stamps, trials, celebrate, card, streakMonths, scoreBand } = state;
+      let { stamps, trials, celebrate, card, streakMonths, scoreBand, plan } = state;
+      const has = (id: number) => stamps.includes(id);
       const earn = (id: number) => {
-        if (!stamps.includes(id)) {
+        if (!has(id)) {
           stamps = addStamp(stamps, id);
           celebrate = [...celebrate, id];
         }
@@ -195,18 +203,37 @@ export function reducer(state: DemoState, action: Action): DemoState {
         streakMonths += 1;
         earn(4);
         card = { ...card, balance: Math.round(card.limit * HABIT_USE) };
-        if (streakMonths >= STREAK_FOR_STAMP && !stamps.includes(5)) {
+        if (streakMonths >= STREAK_FOR_STAMP && !has(5)) {
           earn(5);
           trials = [...trials, trial(trialDefs.priority)];
         }
-        if (monthIndex >= SCORE_MONTH && !stamps.includes(6)) {
+        if (monthIndex >= SCORE_MONTH && !has(6)) {
           earn(6);
           scoreBand = scoreBandDemo;
         }
-        if (monthIndex >= LEASE_READY_MONTH && stamps.includes(5) && stamps.includes(6) && !stamps.includes(7)) {
+        if (monthIndex >= LEASE_READY_MONTH && has(5) && has(6) && !has(7)) {
           earn(7);
           trials = [...trials, trial(trialDefs.fxFees)];
         }
+        // Years 1 to 3: longer streaks, rent on time, a growing file
+        if (monthIndex >= YEAR_1 && has(7) && !has(9)) {
+          earn(9);
+          trials = [...trials, trial(trialDefs.advance500)];
+        }
+        if (monthIndex >= YEAR_2 && has(9) && !has(10)) earn(10);
+        if (monthIndex >= YEAR_3 && has(10) && !has(11)) {
+          earn(11);
+          trials = [...trials, trial(trialDefs.growPreview)];
+        }
+        // Graduation: Grow with 3 months free, and the move to an unsecured card
+        if (monthIndex >= GRAD_MONTH && has(11) && !has(8)) {
+          earn(8);
+          plan = 'Grow';
+          card = { ...card, secured: false };
+          trials = [...trials.filter((t) => t.id !== trialDefs.growPreview.id), trial(trialDefs.growFree)];
+        }
+        // Home Ready: two years after graduation
+        if (monthIndex >= HOME_READY_MONTH && has(8) && !has(12)) earn(12);
       }
 
       return {
@@ -216,14 +243,26 @@ export function reducer(state: DemoState, action: Action): DemoState {
         trials,
         celebrate,
         card,
+        plan,
         streakMonths,
         scoreBand,
-        // A month of pay from the campus job, minus everyday spending; new month, new rent
+        // A month of pay, minus everyday spending; new month, new rent
         chequingBalance: round2(state.chequingBalance + monthlyNetIncome),
         rentPaid: false,
       };
     }
 
+    case 'advanceYear': {
+      // Twelve months at once; every stamp earned along the way still gets its celebration
+      let s = state;
+      for (let i = 0; i < 12; i++) s = reducer(s, { type: 'advanceMonth' });
+      return s;
+    }
+
+    case 'firstMortgage': {
+      if (!state.stamps.includes(12) || state.stamps.includes(13)) return state;
+      return { ...state, stamps: addStamp(state.stamps, 13), celebrate: [...state.celebrate, 13], tab: 'passport' };
+    }
     case 'jumpLeaseReady': {
       const s = ensureCard(state);
       const card = s.card!;
@@ -248,15 +287,15 @@ export function reducer(state: DemoState, action: Action): DemoState {
     case 'jumpGraduation': {
       const s = ensureCard(state);
       const card = s.card!;
-      const monthIndex = Math.max(s.monthIndex, 44);
+      const monthIndex = Math.max(s.monthIndex, GRAD_MONTH);
       return {
         ...s,
         plan: 'Grow',
-        stamps: [1, 2, 3, 4, 5, 6, 7, 8],
+        stamps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
         monthIndex,
         // Capped so the balance stays believable after a multi-year jump
         chequingBalance: round2(Math.min(s.chequingBalance + monthlyNetIncome * (monthIndex - s.monthIndex), 4850)),
-        streakMonths: Math.max(s.streakMonths, 44),
+        streakMonths: Math.max(s.streakMonths, GRAD_MONTH),
         scoreBand: scoreBandDemo,
         // Moves to Neo's unsecured standard Mastercard
         card: { ...card, secured: false, balance: Math.round(card.limit * HABIT_USE) },

@@ -30,6 +30,7 @@ export function Celebration() {
   const def = celebrationDefs[id];
   const stamp = stampDefs.find((s) => s.id === id)!;
   const total = stampDefs.length;
+  const position = stampDefs.findIndex((s) => s.id === id) + 1; // ids are not in display order
 
   return (
     <div
@@ -69,7 +70,7 @@ export function Celebration() {
             <Stamp size={30} strokeWidth={2.2} />
             <span className="mt-1.5 max-w-[118px] text-[12px] font-bold uppercase leading-tight tracking-[0.08em]">{stamp.title}</span>
             <span className="mt-1 text-[11px] font-semibold tracking-[0.12em] text-done/80">
-              {id} / {total}
+              {position} / {total}
             </span>
           </div>
         </div>

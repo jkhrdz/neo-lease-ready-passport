@@ -78,6 +78,9 @@ Tick each box. If anything looks wrong, note the step number.
 | 8 | 1:15 | Tap **Lease Ready**. Continue. Tap **Open Renter Profile**. Turn on the score band. Tap **Share**. | "Lease Ready. Jordan shares a Renter Profile with the landlord, and chooses what they see." |
 | 9 | 1:28 | Tap **Payments > Rent split**. Point at statuses. Tap **Pay my share**. | "Rent split with roommates: no e-Transfer fees, and a record of who paid what and when." |
 | 10 | 1:38 | (Optional) Press `.`, tap **Graduation**. Continue. | "At graduation: Grow free for 3 months, and the Home Ready passport begins." |
+| 11 | 1:45 | (Optional) Press `.`, tap **Advance 1 year** twice (Home Ready). Tap **Explore Neo Mortgage > Buying a home > Get pre-approved**. | "Two years later Jordan is Home Ready, and the path ends where Neo wants it to: a first mortgage with Neo." |
+
+Between Lease Ready and Graduation there are three more stamps (Year 1: 12-month streak, Year 2: a year of rent on time, Year 3: two years of history). **Advance 1 year** walks through them with a celebration each.
 
 Show rent split after the Lease Ready jump: by then Jordan has enough in Chequing to pay the $575 share.
 

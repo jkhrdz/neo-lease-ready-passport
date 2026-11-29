@@ -7,7 +7,7 @@ export type SheetSpec =
       title: string;
       body?: string;
       rows?: { label: string; value: string }[];
-      cta?: { label: string; done: string }; // button that closes the sheet and confirms with a toast
+      cta?: { label: string; done: string; action?: 'firstMortgage' }; // closes the sheet, confirms with a toast, optionally acts
     }
   | {
       kind: 'list';

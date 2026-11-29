@@ -1,4 +1,4 @@
-import { CalendarPlus, GraduationCap, House, RotateCcw } from 'lucide-react';
+import { CalendarPlus, CalendarRange, GraduationCap, House, RotateCcw } from 'lucide-react';
 import { useDemo } from '../state/DemoContext';
 import { stampDefs } from '../data/content';
 import { Sheet } from './Sheet';
@@ -7,13 +7,14 @@ import { Toggle } from './Toggle';
 /** Presenter controls: show months of progress in seconds. */
 export function DemoPanel() {
   const { state, dispatch, demoOpen, setDemoOpen, showToast } = useDemo();
-  const graduated = state.stamps.includes(8);
-  const canAdvance = state.passportStarted && !graduated;
+  // Time can move all the way to Home Ready; the first mortgage is then the student's own step
+  const canAdvance = state.passportStarted && !state.stamps.includes(12);
 
-  const advance = () => {
-    const ending = state.trials.filter((t) => t.daysLeft <= 30);
-    dispatch({ type: 'advanceMonth' });
-    if (ending.length) showToast(`${ending[0].name} trial ended. No charge.`);
+  const advance = (type: 'advanceMonth' | 'advanceYear') => {
+    const ending = state.trials.filter((t) => t.daysLeft <= (type === 'advanceYear' ? 360 : 30));
+    dispatch({ type });
+    if (ending.length === 1) showToast(`${ending[0].name} trial ended. No charge.`);
+    else if (ending.length > 1) showToast('Trials ended on their own. No charge.');
   };
 
   const jump = (type: 'jumpLeaseReady' | 'jumpGraduation') => {
@@ -30,14 +31,24 @@ export function DemoPanel() {
           : 'Passport not started yet'}
       </p>
 
-      <button
-        type="button"
-        disabled={!canAdvance}
-        onClick={advance}
-        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-white text-[16px] font-medium text-black transition-opacity disabled:opacity-35"
-      >
-        <CalendarPlus size={18} /> Advance 1 month
-      </button>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          disabled={!canAdvance}
+          onClick={() => advance('advanceMonth')}
+          className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-white text-[15.5px] font-medium text-black transition-opacity disabled:opacity-35"
+        >
+          <CalendarPlus size={18} /> Advance 1 month
+        </button>
+        <button
+          type="button"
+          disabled={!canAdvance}
+          onClick={() => advance('advanceYear')}
+          className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-white text-[15.5px] font-medium text-black transition-opacity disabled:opacity-35"
+        >
+          <CalendarRange size={18} /> Advance 1 year
+        </button>
+      </div>
       {!state.passportStarted && <p className="mt-1.5 text-center text-[12.5px] text-faint">Start the Passport first, or use a jump</p>}
 
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">

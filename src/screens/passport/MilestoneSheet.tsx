@@ -46,7 +46,7 @@ export function MilestoneSheet({
           const s = stampDefs.find((d) => d.id === item.id)!;
           return {
             title: s.title,
-            when: `Stamp ${s.id} of ${stampDefs.length}`,
+            when: `Stamp ${stampDefs.indexOf(s) + 1} of ${stampDefs.length}`,
             what: celebrationDefs[s.id].body,
             unlock: celebrationDefs[s.id].unlock ?? null,
             plan: null as string | null,
