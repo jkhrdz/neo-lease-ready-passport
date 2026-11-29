@@ -47,7 +47,7 @@ export function Payments() {
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-medium">Rent split</span>
           <span className="block truncate text-[13.5px] text-muted">
-            {rentSplit.house} · {cash(rentSplit.share)} each
+            {cash(rentSplit.share)} each, due {rentSplit.due}
           </span>
         </span>
         <span
@@ -55,7 +55,7 @@ export function Payments() {
             state.rentPaid ? 'bg-black text-white' : 'bg-card2 text-muted'
           }`}
         >
-          {state.rentPaid ? 'Paid' : `Due ${rentSplit.due}`}
+          {state.rentPaid ? 'Paid' : 'Due'}
         </span>
         <ChevronRight size={18} className="text-muted" />
       </button>

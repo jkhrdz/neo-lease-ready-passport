@@ -189,20 +189,24 @@ export function Accounts() {
           <span>Chequing</span>
           <span className="tabular-nums">{amt(state.chequingBalance)}</span>
         </div>
-        <button type="button" onClick={() => push('chequing')} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-card2">
+        <button type="button" onClick={() => push('chequing')} className="flex w-full items-start gap-3 px-4 py-3.5 text-left active:bg-card2">
           <AccountIcon />
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px]">{chequing.name}</span>
+            {/* Name and balance share the top line; the pill sits underneath with the full width */}
+            <span className="flex items-center justify-between gap-3 pt-2">
+              <span className="truncate text-[16px]">{chequing.name}</span>
+              <span className="shrink-0 text-[16px] tabular-nums">{amt(state.chequingBalance)}</span>
+            </span>
             {state.plan === 'Essentials' ? (
-              <span className="mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black px-3 py-1 text-[13px]">
-                <ShieldCheck size={15} className="text-link" /> Unlock Neo Advance
+              <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black px-3 py-1 text-[13px]">
+                <ShieldCheck size={15} className="shrink-0 text-link" />
+                <span className="truncate">Unlock Neo Advance</span>
               </span>
             ) : (
-              <span className="block text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
+              <span className="mt-0.5 block truncate text-[13.5px] text-muted">{plans[state.plan].name} plan</span>
             )}
           </span>
-          <span className="text-[16px] tabular-nums">{amt(state.chequingBalance)}</span>
-          <ChevronRight size={18} className="text-faint" />
+          <ChevronRight size={18} className="mt-2.5 shrink-0 text-faint" />
         </button>
       </div>
 
@@ -213,16 +217,18 @@ export function Accounts() {
             <span>Credit</span>
             <span className="tabular-nums">{amt(state.card.balance)}</span>
           </div>
-          <button type="button" onClick={openStatement} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-card2">
+          <button type="button" onClick={openStatement} className="flex w-full items-start gap-3 px-4 py-3.5 text-left active:bg-card2">
             <AccountIcon />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px]">{state.card.secured === false ? 'Neo Mastercard' : securedCard.name}</span>
-              <span className="block text-[13.5px] text-muted">
+              <span className="flex items-center justify-between gap-3 pt-2">
+                <span className="truncate text-[16px]">{state.card.secured === false ? 'Neo Mastercard' : securedCard.name}</span>
+                <span className="shrink-0 text-[16px] tabular-nums">{amt(state.card.balance)}</span>
+              </span>
+              <span className="mt-0.5 block truncate text-[13.5px] text-muted">
                 {amt(state.card.limit - state.card.balance)} available of {amt(state.card.limit)}
               </span>
             </span>
-            <span className="text-[16px] tabular-nums">{amt(state.card.balance)}</span>
-            <ChevronRight size={18} className="text-faint" />
+            <ChevronRight size={18} className="mt-2.5 shrink-0 text-faint" />
           </button>
         </div>
       )}
