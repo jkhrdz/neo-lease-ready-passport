@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, Info, Stamp } from 'lucide-react';
-import { useDemo, useNotInDemo } from '../state/DemoContext';
+import { useDemo } from '../state/DemoContext';
+import type { SheetSpec } from '../state/sheets';
 import {
   currentMonth,
   money,
@@ -10,6 +11,7 @@ import {
   spendingByMonth,
   spendingCategories,
   transactions,
+  type Txn,
 } from '../data/content';
 import { TxnRow } from '../components/TxnRow';
 
@@ -74,8 +76,25 @@ const MONTH_NAMES: Record<(typeof months)[number], string> = {
   Nov: currentMonth,
 };
 
+const CATEGORY_KIND: Record<string, Txn['kind']> = {
+  'Books and supplies': 'books',
+  Transportation: 'transit',
+  'Phone and internet': 'phone',
+  Groceries: 'grocery',
+  'Food and drink': 'food',
+};
+
+const ACCOUNT_FILTER: SheetSpec = {
+  kind: 'list',
+  title: 'Show spending for',
+  items: [
+    { title: 'All accounts', sub: 'Selected', toast: 'Showing all accounts' },
+    { title: 'Neo Chequing', toast: 'Showing Neo Chequing' },
+  ],
+};
+
 function Spending() {
-  const notInDemo = useNotInDemo();
+  const { openSheet } = useDemo();
   const [sel, setSel] = useState(last);
   const total = spendingByMonth[sel];
   const max = Math.max(...spendingByMonth);
@@ -86,7 +105,7 @@ function Spending() {
     <div className="px-5 pt-5">
       <div className="flex items-center justify-between">
         <h2 className="text-[18px] font-semibold">{MONTH_NAMES[months[sel]]}</h2>
-        <button type="button" onClick={notInDemo} className="flex h-[34px] items-center gap-1.5 rounded-full bg-card px-3.5 text-[14px]">
+        <button type="button" onClick={() => openSheet(ACCOUNT_FILTER)} className="flex h-[34px] items-center gap-1.5 rounded-full bg-card px-3.5 text-[14px]">
           All accounts <ChevronDown size={16} />
         </button>
       </div>
@@ -108,7 +127,20 @@ function Spending() {
           const pct = Math.round((amount / total) * 100);
           return (
             <li key={c.name}>
-              <button type="button" onClick={notInDemo} className="w-full px-4 py-3 text-left transition-colors hover:bg-card2 active:bg-card2">
+              <button
+                type="button"
+                onClick={() =>
+                  openSheet({
+                    kind: 'info',
+                    title: c.name,
+                    body: `${money(amount)} in ${MONTH_NAMES[months[sel]]}, ${pct}% of your spending.`,
+                    rows: transactions
+                      .filter((t) => t.kind === CATEGORY_KIND[c.name])
+                      .map((t) => ({ label: `${t.name}, ${t.date}`, value: money(t.amount) })),
+                  })
+                }
+                className="w-full px-4 py-3 text-left transition-colors hover:bg-card2 active:bg-card2"
+              >
                 <span className="flex items-center justify-between text-[15px]">
                   <span className="flex items-center gap-2.5">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
@@ -136,7 +168,7 @@ function Spending() {
 /* ---------- Cash Flow ---------- */
 
 function CashFlow() {
-  const notInDemo = useNotInDemo();
+  const { openSheet } = useDemo();
   const [sel, setSel] = useState(last);
   const inSel = moneyInByMonth[sel];
   const outSel = moneyOutByMonth[sel];
@@ -146,7 +178,7 @@ function CashFlow() {
     <div className="px-5 pt-5">
       <h2 className="text-[18px] font-semibold">{MONTH_NAMES[months[sel]]}</h2>
       <p key={sel} className="animate-fade-in mt-4 text-[28px] font-semibold tracking-tight tabular-nums">{money(inSel - outSel)}</p>
-      <button type="button" onClick={notInDemo} className="flex items-center gap-1.5 text-[15px]">
+      <button type="button" onClick={() => openSheet({ kind: 'info', title: 'Net cash flow', body: 'Money in minus money out for the month, across your Neo accounts. A positive number means you kept more than you spent.' })} className="flex items-center gap-1.5 text-[15px]">
         Net cash flow <Info size={17} />
       </button>
 
@@ -158,7 +190,7 @@ function CashFlow() {
         label={`Money in and out by month. ${MONTH_NAMES[months[sel]]}: in ${money(inSel)}, out ${money(outSel)}`}
       />
 
-      <button type="button" onClick={notInDemo} className="mt-6 block w-full rounded-2xl bg-card px-5 py-5 text-left transition-colors active:bg-card2">
+      <button type="button" onClick={() => openSheet({ kind: 'info', title: `Account activity, ${MONTH_NAMES[months[sel]]}`, rows: [{ label: 'Money in', value: money(inSel) }, { label: 'Money out', value: money(outSel) }, { label: 'Net', value: money(inSel - outSel) }] })} className="mt-6 block w-full rounded-2xl bg-card px-5 py-5 text-left transition-colors active:bg-card2">
         <span className="block text-[16px] font-medium">Account activity</span>
         <span className="mt-4 flex justify-between">
           <span>
@@ -188,8 +220,7 @@ function CashFlow() {
 /* ---------- Credit Score ---------- */
 
 function CreditScore() {
-  const { state, dispatch } = useDemo();
-  const notInDemo = useNotInDemo();
+  const { state, dispatch, push } = useDemo();
 
   if (state.scoreBand) return <ScoreBand band={state.scoreBand} streak={state.streakMonths} />;
 
@@ -204,7 +235,7 @@ function CreditScore() {
       <p className="mt-3 text-[15px] leading-snug">
         Choose your next membership and access the tools you need to reach your financial goals.
       </p>
-      <button type="button" onClick={notInDemo} className="mt-8 h-[50px] w-full rounded-2xl bg-white text-[16px] font-medium text-black">
+      <button type="button" onClick={() => push('memberships')} className="mt-8 h-[50px] w-full rounded-2xl bg-white text-[16px] font-medium text-black">
         Explore memberships
       </button>
 

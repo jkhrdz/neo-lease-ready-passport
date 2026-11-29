@@ -31,7 +31,8 @@ Tick each box. If anything looks wrong, note the step number.
 
 ### B. The Passport (Part B)
 
-11. [ ] Tap **Passport**: "Get lease ready", verified school email, year (1st) and housing (In residence) already picked, lease months Jan to Jun, exact date, Student Start $0. "Start my Passport" is greyed out.
+10b. [ ] Every button opens something: **Send** and **Pay** run real money flows (Chequing changes, new transaction appears), **Add funds > Linked bank account** adds money, tapping a transaction shows its details, the profile icon opens **Profile**, **Manage membership** opens **Memberships**, the $0.00 pill opens **Rewards balance**, **Refer friends** opens **Refer and earn**.
+11. [ ] Tap **Passport**: "Get lease ready", verified school email, lease months Jan to Jun, exact date, Student Start $0 (year and housing come from the intro). "Start my Passport" is greyed out.
 12. [ ] Tap **Feb**: the date becomes Feb 1, 2027 with a live day countdown. Change the exact date to fine-tune the day. Button turns white.
 12b. [ ] After starting, tap the **countdown card** on Passport home: "Your lease goal" sheet with days, date, year, housing, when Lease Ready lands, and Change date.
 12c. [ ] Insights: tap a different month's bar; the month name and totals change.
@@ -68,7 +69,7 @@ Tick each box. If anything looks wrong, note the step number.
 | # | Time | Do this | Say this (short) |
 |---|---|---|---|
 | 1 | 0:00 | Start on the **Meet Jordan** intro. Tap **Start demo**, then **Passport** in the centre of the tab bar. | "This is Jordan, a first-year at Western, on Neo's free plan. The Passport sits right in the app." |
-| 2 | 0:08 | Point at the verified email and the prefilled year and housing. Tap **Feb** (or **Jun** to show "on track"). Tap **Start my Passport**. | "School email is verified, so Student Start is free. Jordan tells us when the lease gets signed." |
+| 2 | 0:08 | Point at the verified email. Tap **Feb** (or **Jun** to show "on track"). Tap **Start my Passport**. | "School email is verified, so Student Start is free. Jordan tells us when the lease gets signed." |
 | 3 | 0:18 | On the celebration, point at **Unlocked**. Tap **Continue**. | "Each milestone unlocks a higher-plan feature for 30 days. No charge, ends on its own." |
 | 4 | 0:25 | Point at the countdown, the Now card, then swipe **Your path** to **First mortgage**. | "One next step at a time, on a path from first card to first home." |
 | 5 | 0:35 | Tap **Open my card**. Tap **$300**. Point at **$0 while enrolled** and **Autopay**. Tap **Open card**. Continue. | "A real secured card. Free while enrolled, autopay in full, so no interest, ever." |

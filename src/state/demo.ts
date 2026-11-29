@@ -1,9 +1,10 @@
 import { chequing, monthlyNetIncome, rentSplit, scoreBandDemo, transactions, trialDefs, DEMO_LEASE_DATE, type Housing, type PlanId, type SchoolYear, type Txn } from '../data/content';
 
 /** Chequing transactions, plus the secured card deposit once the card is open. */
-export function chequingTxns(s: { card: { deposit: number } | null }): Txn[] {
-  if (!s.card) return transactions;
-  return [{ id: 'deposit', name: 'Secured card deposit', date: 'Nov 28', amount: -s.card.deposit, kind: 'transfer' }, ...transactions];
+export function chequingTxns(s: { card: { deposit: number } | null; extraTxns?: Txn[] }): Txn[] {
+  const extra = s.extraTxns ?? [];
+  if (!s.card) return [...extra, ...transactions];
+  return [...extra, { id: 'deposit', name: 'Secured card deposit', date: 'Nov 28', amount: -s.card.deposit, kind: 'transfer' }, ...transactions];
 }
 
 export type Tab = 'accounts' | 'insights' | 'passport' | 'rewards' | 'payments';
@@ -34,6 +35,7 @@ export type DemoState = {
   statementPaid: number | null; // amount paid from the statement alert
   showScoreOnProfile: boolean; // Renter Profile: score band is off unless the student turns it on
   rentPaid: boolean; // Jordan's share of this month's rent split
+  extraTxns: Txn[]; // money moved during the demo (send, pay, add, withdraw), newest first
   celebrate: number[]; // stamp ids waiting for a celebration screen (cleared on reload)
 };
 
@@ -57,6 +59,7 @@ export const initialState: DemoState = {
   statementPaid: null,
   showScoreOnProfile: false,
   rentPaid: false,
+  extraTxns: [],
   celebrate: [],
 };
 
@@ -95,6 +98,7 @@ export type Action =
   | { type: 'jumpGraduation' }
   | { type: 'setScoreOnProfile'; value: boolean }
   | { type: 'payRentShare' }
+  | { type: 'moveMoney'; txn: Txn }
   | { type: 'dismissCelebration' }
   | { type: 'reset' };
 
@@ -269,6 +273,12 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return { ...state, introSeen: true };
     case 'setScoreOnProfile':
       return { ...state, showScoreOnProfile: action.value };
+    case 'moveMoney':
+      return {
+        ...state,
+        chequingBalance: round2(state.chequingBalance + action.txn.amount),
+        extraTxns: [action.txn, ...state.extraTxns],
+      };
     case 'payRentShare': {
       if (state.rentPaid || state.chequingBalance < rentSplit.share) return state;
       return { ...state, rentPaid: true, chequingBalance: round2(state.chequingBalance - rentSplit.share) };

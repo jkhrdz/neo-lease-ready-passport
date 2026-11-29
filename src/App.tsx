@@ -7,11 +7,13 @@ import { DemoPanel } from './components/DemoPanel';
 import { Toast } from './components/Toast';
 import { Celebration } from './components/Celebration';
 import { IntroOverlay } from './components/IntroOverlay';
+import { GlobalSheet } from './components/GlobalSheet';
 import { Passport } from './screens/passport/Passport';
 import { OpenCard } from './screens/passport/OpenCard';
 import { Statement } from './screens/passport/Statement';
 import { RenterProfile } from './screens/passport/RenterProfile';
 import { RentSplit } from './screens/RentSplit';
+import { Memberships, Profile, Refer, RewardsBalance } from './screens/More';
 import { Accounts } from './screens/Accounts';
 import { ChequingDetail } from './screens/ChequingDetail';
 import { Insights } from './screens/Insights';
@@ -32,6 +34,10 @@ const SCREENS: Record<Screen, () => React.ReactNode> = {
   statement: () => <Statement />,
   renter: () => <RenterProfile />,
   rentSplit: () => <RentSplit />,
+  profile: () => <Profile />,
+  memberships: () => <Memberships />,
+  rewardsBalance: () => <RewardsBalance />,
+  refer: () => <Refer />,
 };
 
 function Shell() {
@@ -55,6 +61,7 @@ function Shell() {
       <Toast />
       {/* Sheets portal in here so they cover the whole phone screen */}
       <div id="overlay-root" />
+      <GlobalSheet />
       <Celebration />
       <IntroOverlay />
       <DemoPanel />

@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import {
-  ArrowDownToLine,
   ArrowLeftRight,
   ArrowRight,
   ArrowUp,
-  ArrowUpFromLine,
   BellRing,
   ChevronRight,
   DollarSign,
   Eye,
   EyeOff,
-  Link2,
   Plus,
   Send,
   ShieldCheck,
@@ -18,27 +15,27 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react';
-import { useDemo, useNotInDemo } from '../state/DemoContext';
+import { useDemo } from '../state/DemoContext';
+import type { SheetSpec } from '../state/sheets';
 import { chequing, money, persona, plans, products, securedCard } from '../data/content';
 import { chequingTxns } from '../state/demo';
 import { ProductArt } from '../components/Art';
-import { Sheet } from '../components/Sheet';
 import { CheckPill } from './passport/Onboarding';
 import { useOpenStatement } from './passport/Statement';
 import { TxnRow } from '../components/TxnRow';
 
 /** Shared top row on Accounts: rewards cash pill and profile button. */
 export function TopRow() {
-  const notInDemo = useNotInDemo();
+  const { push } = useDemo();
   return (
     <div className="flex items-center justify-between px-[18px] pt-1.5">
-      <button type="button" onClick={notInDemo} className="flex h-[38px] items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3.5">
+      <button type="button" onClick={() => push('rewardsBalance')} className="flex h-[38px] items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3.5">
         <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-black">
           <Sparkles size={15} />
         </span>
         <span className="text-[16px] font-medium tabular-nums">$0.00</span>
       </button>
-      <button type="button" onClick={notInDemo} aria-label="Profile" className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-card2">
+      <button type="button" onClick={() => push('profile')} aria-label="Profile" className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-card2">
         <User size={20} fill="currentColor" />
       </button>
     </div>
@@ -61,37 +58,69 @@ function AccountIcon() {
   );
 }
 
-type SheetKind = 'add' | 'move' | null;
-const SHEETS: Record<'add' | 'move', { title: string; rows: { Icon: LucideIcon; title: string; sub: string }[] }> = {
-  add: {
-    title: 'Add funds',
-    rows: [
-      { Icon: Link2, title: 'Linked bank account', sub: 'Up to $100,000 within 5 business days.' },
-      { Icon: ArrowDownToLine, title: 'Request Interac e-Transfer', sub: 'Up to $3,000 within 30 minutes.' },
-    ],
+/** Sheets that mirror the real app's Add funds and Move funds menus; each option starts a money flow. */
+export const ADD_FUNDS: SheetSpec = {
+  kind: 'list',
+  title: 'Add funds',
+  items: [
+    { title: 'Linked bank account', sub: 'Up to $100,000 within 5 business days.', open: { kind: 'money', mode: 'add' } },
+    { title: 'Request Interac e-Transfer', sub: 'Up to $3,000 within 30 minutes.', toast: 'Request sent. Share it with the person paying you.' },
+  ],
+};
+
+export const MOVE_FUNDS: SheetSpec = {
+  kind: 'list',
+  title: 'Move funds',
+  items: [
+    { title: 'Withdraw', sub: 'Transfer funds to an external account.', open: { kind: 'money', mode: 'withdraw' } },
+    {
+      title: 'Move within Neo',
+      sub: 'Add Neo accounts to transfer funds.',
+      open: { kind: 'info', title: 'Move within Neo', body: 'Open a Neo Savings account to move money between your Neo accounts instantly.' },
+    },
+  ],
+};
+
+const PRODUCT_SHEETS: Record<string, SheetSpec> = {
+  mastercard: {
+    kind: 'info',
+    title: 'Neo Mastercard',
+    body: 'An unsecured credit card. With the Lease Ready Passport, students start with a secured card and move up as their history grows.',
+    cta: { label: 'Got it', done: 'Saved for later' },
   },
-  move: {
-    title: 'Move funds',
+  savings: {
+    kind: 'info',
+    title: 'Neo Savings',
+    body: "Earn one of Canada's strongest savings rates, with no monthly fee and no minimum balance.",
     rows: [
-      { Icon: ArrowUpFromLine, title: 'Withdraw', sub: 'Transfer funds to an external account.' },
-      { Icon: ArrowLeftRight, title: 'Move within Neo', sub: 'Add Neo accounts to transfer funds.' },
+      { label: 'Monthly fee', value: '$0' },
+      { label: 'Minimum balance', value: '$0' },
     ],
+    cta: { label: 'Open Neo Savings', done: 'Neo Savings application started' },
   },
 };
 
+const ADD_ACCOUNT: SheetSpec = {
+  kind: 'list',
+  title: 'Add account',
+  items: [
+    { title: 'Neo Savings', sub: 'Ready to open', open: PRODUCT_SHEETS.savings },
+    { title: 'Neo Mastercard', sub: 'Unsecured credit card', open: PRODUCT_SHEETS.mastercard },
+    { title: 'Neo Mortgage', sub: 'For your first home', open: { kind: 'info', title: 'Neo Mortgage', body: 'The end of the Passport path: a first home with Neo Mortgage. Not available for properties in Quebec.' } },
+  ],
+};
 export function Accounts() {
   const { state, push } = useDemo();
-  const notInDemo = useNotInDemo();
+  const { openSheet } = useDemo();
   const openStatement = useOpenStatement();
   const [hidden, setHidden] = useState(false);
-  const [sheet, setSheet] = useState<SheetKind>(null);
   const amt = (n: number) => (hidden ? '••••' : money(n));
 
   const ACTIONS: { label: string; Icon: LucideIcon; primary?: boolean; onClick: () => void }[] = [
-    { label: 'Pay', Icon: ArrowUp, primary: true, onClick: notInDemo },
-    { label: 'Add funds', Icon: Plus, onClick: () => setSheet('add') },
-    { label: 'Move funds', Icon: ArrowLeftRight, onClick: () => setSheet('move') },
-    { label: 'Send', Icon: Send, onClick: notInDemo },
+    { label: 'Pay', Icon: ArrowUp, primary: true, onClick: () => openSheet({ kind: 'money', mode: 'pay' }) },
+    { label: 'Add funds', Icon: Plus, onClick: () => openSheet(ADD_FUNDS) },
+    { label: 'Move funds', Icon: ArrowLeftRight, onClick: () => openSheet(MOVE_FUNDS) },
+    { label: 'Send', Icon: Send, onClick: () => openSheet({ kind: 'money', mode: 'send' }) },
   ];
 
   return (
@@ -216,7 +245,7 @@ export function Accounts() {
       {/* Products */}
       <div className="mt-7 space-y-2.5 px-[16px]">
         {products.map((p) => (
-          <button key={p.id} type="button" onClick={notInDemo} className="flex w-full items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2">
+          <button key={p.id} type="button" onClick={() => openSheet(PRODUCT_SHEETS[p.id])} className="flex w-full items-stretch overflow-hidden rounded-2xl bg-card text-left active:bg-card2">
             <ProductArt kind={p.art} />
             <span className="flex flex-1 items-start gap-2 px-4 py-4">
               <span className="flex-1">
@@ -233,7 +262,7 @@ export function Accounts() {
           </button>
         ))}
 
-        <button type="button" onClick={notInDemo} className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-card text-[16.5px] font-medium active:bg-card2">
+        <button type="button" onClick={() => openSheet(ADD_ACCOUNT)} className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-card text-[16.5px] font-medium active:bg-card2">
           <Plus size={22} strokeWidth={2.2} /> Add account
         </button>
       </div>
@@ -243,7 +272,7 @@ export function Accounts() {
         <div className="flex-1 px-4 py-5">
           <p className="text-[16px] font-medium">Refer and earn</p>
           <p className="mt-1.5 text-[14px] leading-snug text-muted">Earn up to $60* when you share Neo with friends.</p>
-          <button type="button" onClick={notInDemo} className="mt-5 h-[34px] rounded-lg bg-white px-3.5 text-[14px] font-medium text-black">
+          <button type="button" onClick={() => push('refer')} className="mt-5 h-[34px] rounded-lg bg-white px-3.5 text-[14px] font-medium text-black">
             Refer friends
           </button>
         </div>
@@ -255,34 +284,6 @@ export function Accounts() {
         </div>
       </div>
 
-      {/* Add funds / Move funds, as in the real app */}
-      {sheet && (
-        <Sheet open onClose={() => setSheet(null)} title={SHEETS[sheet].title}>
-          <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl bg-card2">
-            {SHEETS[sheet].rows.map(({ Icon, title, sub }) => (
-              <li key={title}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSheet(null);
-                    notInDemo();
-                  }}
-                  className="flex w-full items-center gap-3.5 px-4 py-4 text-left active:bg-line"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black">
-                    <Icon size={20} />
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-[16px]">{title}</span>
-                    <span className="block text-[13.5px] text-muted">{sub}</span>
-                  </span>
-                  <ChevronRight size={18} className="text-muted" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Sheet>
-      )}
     </div>
   );
 }

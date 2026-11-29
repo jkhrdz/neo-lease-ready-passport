@@ -9,7 +9,6 @@ import {
   leaseQuickPicks,
   persona,
   plans,
-  schoolYears,
   studentStartPerks,
   todayISO,
   type Housing,
@@ -45,8 +44,9 @@ function Chip({ on, onClick, children, sub }: { on: boolean; onClick: () => void
 
 export function Onboarding() {
   const { dispatch } = useDemo();
-  const [year, setYear] = useState<SchoolYear>('1st');
-  const [housing, setHousing] = useState<Housing>('residence');
+  // Year and housing come from the persona set up on the intro screen
+  const year: SchoolYear = '1st';
+  const housing: Housing = 'residence';
   const [date, setDate] = useState<string | null>(null);
   const question = housingOptions.find((h) => h.id === housing)!.question;
 
@@ -74,26 +74,6 @@ export function Onboarding() {
             </span>
           </span>
           <CheckPill>Verified</CheckPill>
-        </div>
-
-        {/* Year */}
-        <Step title="What year are you in?" />
-        <div role="radiogroup" aria-label="Year" className="mt-3 grid grid-cols-4 gap-2">
-          {schoolYears.map((y) => (
-            <Chip key={y} on={y === year} onClick={() => setYear(y)}>
-              {y}
-            </Chip>
-          ))}
-        </div>
-
-        {/* Housing */}
-        <Step title="Where do you live now?" />
-        <div role="radiogroup" aria-label="Housing" className="mt-3 grid grid-cols-3 gap-2">
-          {housingOptions.map((h) => (
-            <Chip key={h.id} on={h.id === housing} onClick={() => setHousing(h.id)}>
-              <span className="text-[14.5px]">{h.label}</span>
-            </Chip>
-          ))}
         </div>
 
         {/* Lease date */}

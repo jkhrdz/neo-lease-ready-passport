@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { initialState, reducer, type Action, type DemoState } from './demo';
+import type { SheetSpec } from './sheets';
 
 const STORAGE_KEY = 'neo-lrp-demo';
 
@@ -25,7 +26,7 @@ function save(state: DemoState) {
 }
 
 /** Sub-screens pushed on top of a tab (not persisted). */
-export type Screen = 'chequing' | 'openCard' | 'statement' | 'renter' | 'rentSplit';
+export type Screen = 'chequing' | 'openCard' | 'statement' | 'renter' | 'rentSplit' | 'profile' | 'memberships' | 'rewardsBalance' | 'refer';
 
 type Ctx = {
   state: DemoState;
@@ -37,6 +38,9 @@ type Ctx = {
   pop: () => void;
   toast: string | null;
   showToast: (msg: string) => void;
+  sheet: SheetSpec | null;
+  openSheet: (s: SheetSpec) => void;
+  closeSheet: () => void;
 };
 
 const DemoContext = createContext<Ctx | null>(null);
@@ -46,13 +50,17 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [demoOpen, setDemoOpen] = useState(false);
   const [screen, setScreen] = useState<Screen | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetSpec | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   useEffect(() => save(state), [state]);
 
   const dispatch = useCallback((a: Action) => {
     // Switching tabs, jumping or resetting always closes any pushed screen
-    if (a.type === 'setTab' || a.type === 'reset' || a.type === 'jumpLeaseReady' || a.type === 'jumpGraduation') setScreen(null);
+    if (a.type === 'setTab' || a.type === 'reset' || a.type === 'jumpLeaseReady' || a.type === 'jumpGraduation') {
+      setScreen(null);
+      setSheet(null);
+    }
     rawDispatch(a);
   }, []);
 
@@ -82,10 +90,16 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         demoOpen,
         setDemoOpen,
         screen,
-        push: setScreen,
+        push: (s: Screen) => {
+          setSheet(null);
+          setScreen(s);
+        },
         pop: () => setScreen(null),
         toast,
         showToast,
+        sheet,
+        openSheet: setSheet,
+        closeSheet: () => setSheet(null),
       }}
     >
       {children}
@@ -99,8 +113,14 @@ export function useDemo() {
   return ctx;
 }
 
-/** For buttons that exist in the real app but are not part of this demo. */
+/** Opens a simple sheet for buttons whose full flow is outside the demo, so every tap does something. */
 export function useNotInDemo() {
-  const { showToast } = useDemo();
-  return () => showToast('Not connected in this demo');
+  const { openSheet } = useDemo();
+  // Buttons pass their click event first, so only plain text counts as a title or body
+  return (title?: unknown, body?: unknown) =>
+    openSheet({
+      kind: 'info',
+      title: typeof title === 'string' ? title : 'Coming up in the app',
+      body: typeof body === 'string' ? body : 'This part of the Neo app works as it does today. The demo focuses on the Lease Ready Passport.',
+    });
 }

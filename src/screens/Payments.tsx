@@ -1,23 +1,35 @@
 import { ArrowDownToLine, ArrowLeftRight, Bus, ChevronRight, Info, Plus, Receipt, Send, Smartphone, type LucideIcon } from 'lucide-react';
 import { BadgeCheck, House } from 'lucide-react';
-import { useDemo, useNotInDemo } from '../state/DemoContext';
-import { cash, essentialsFees, money, payees, plans, rentSplit, transactions, upcomingBills } from '../data/content';
+import { useDemo } from '../state/DemoContext';
+import type { SheetSpec } from '../state/sheets';
+import { MOVE_FUNDS } from './Accounts';
+import { cash, essentialsFees, money, payees, plans, rentSplit, upcomingBills } from '../data/content';
+import { chequingTxns } from '../state/demo';
 import { TxnRow } from '../components/TxnRow';
 
-const ACTIONS: { label: string; sub: string; Icon: LucideIcon }[] = [
-  { label: 'Send e-Transfer', sub: 'To anyone in Canada', Icon: Send },
-  { label: 'Pay bills', sub: 'Phone, transit and more', Icon: Receipt },
-  { label: 'Deposit', sub: 'Cheques and direct deposit', Icon: ArrowDownToLine },
-  { label: 'Transfer', sub: 'Between your accounts', Icon: ArrowLeftRight },
+const DEPOSIT: SheetSpec = {
+  kind: 'list',
+  title: 'Deposit',
+  items: [
+    { title: 'Direct deposit', sub: 'Get paid straight into Neo Chequing', toast: 'Direct deposit form sent to your email' },
+    { title: 'Deposit a cheque', sub: 'Take a photo of the front and back', toast: 'Camera ready. Hold your cheque flat.' },
+    { title: 'Add from linked bank', sub: 'Move money in from another bank', open: { kind: 'money', mode: 'add' } },
+  ],
+};
+
+const ACTIONS: { label: string; sub: string; Icon: LucideIcon; open: SheetSpec }[] = [
+  { label: 'Send e-Transfer', sub: 'To anyone in Canada', Icon: Send, open: { kind: 'money', mode: 'send' } },
+  { label: 'Pay bills', sub: 'Phone, transit and more', Icon: Receipt, open: { kind: 'money', mode: 'pay' } },
+  { label: 'Deposit', sub: 'Cheques and direct deposit', Icon: ArrowDownToLine, open: DEPOSIT },
+  { label: 'Transfer', sub: 'Between your accounts', Icon: ArrowLeftRight, open: MOVE_FUNDS },
 ];
 
 const BILL_ICONS: Record<'transit' | 'phone', LucideIcon> = { transit: Bus, phone: Smartphone };
 
 export function Payments() {
-  const { state, push } = useDemo();
-  const notInDemo = useNotInDemo();
+  const { state, push, openSheet } = useDemo();
   const onEssentials = state.plan === 'Essentials';
-  const recent = transactions.filter((t) => t.kind === 'transfer' || t.kind === 'phone' || t.kind === 'transit');
+  const recent = chequingTxns(state).filter((t) => t.kind === 'transfer' || t.kind === 'phone' || t.kind === 'transit');
 
   return (
     <div className="pb-4">
@@ -50,8 +62,8 @@ export function Payments() {
 
       {/* Main actions */}
       <div className="grid grid-cols-2 gap-3 px-[16px] pt-4">
-        {ACTIONS.map(({ label, sub, Icon }) => (
-          <button key={label} type="button" onClick={notInDemo} className="flex flex-col items-start rounded-2xl bg-card px-4 pb-4 pt-4 text-left active:bg-card2">
+        {ACTIONS.map(({ label, sub, Icon, open }) => (
+          <button key={label} type="button" onClick={() => openSheet(open)} className="flex flex-col items-start rounded-2xl bg-card px-4 pb-4 pt-4 text-left active:bg-card2">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-soft">
               <Icon size={21} strokeWidth={2.2} />
             </span>
@@ -67,7 +79,7 @@ export function Payments() {
           <Info size={20} className="mt-0.5 shrink-0" />
           <div className="text-[14.5px] leading-snug">
             From {essentialsFees.startDate}, e-Transfers on the {plans.Essentials.name} plan cost ${essentialsFees.eTransfer} each.
-            <button type="button" onClick={notInDemo} className="mt-1.5 flex items-center gap-0.5 font-medium text-white underline underline-offset-2">
+            <button type="button" onClick={() => push('memberships')} className="mt-1.5 flex items-center gap-0.5 font-medium text-white underline underline-offset-2">
               Compare plans
             </button>
           </div>
@@ -82,19 +94,19 @@ export function Payments() {
       {/* Send again */}
       <div className="mt-7 flex items-baseline justify-between px-5">
         <h2 className="text-[18px] font-medium">Send again</h2>
-        <button type="button" onClick={notInDemo} className="text-[15px] text-link">
+        <button type="button" onClick={() => openSheet({ kind: 'list', title: 'Contacts', items: payees.map((p) => ({ title: p.name, sub: 'Interac e-Transfer', open: { kind: 'money', mode: 'send', to: p.name } })) })} className="text-[15px] text-link">
           See all
         </button>
       </div>
       <div className="no-scrollbar mt-3 flex gap-4 overflow-x-auto px-5 pb-1">
-        <button type="button" onClick={notInDemo} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+        <button type="button" onClick={() => openSheet({ kind: 'info', title: 'Add a contact', body: 'Add a friend by email or phone number to send e-Transfers in a tap.', cta: { label: 'Add contact', done: 'Contact added' } })} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
           <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-card2">
             <Plus size={22} />
           </span>
           <span className="text-[12.5px] text-muted">New</span>
         </button>
         {payees.map((p) => (
-          <button key={p.id} type="button" onClick={notInDemo} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
+          <button key={p.id} type="button" onClick={() => openSheet({ kind: 'money', mode: 'send', to: p.name })} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
             <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full text-[16px] font-semibold" style={{ background: p.color }}>
               {p.initials}
             </span>
@@ -110,7 +122,7 @@ export function Payments() {
           const Icon = BILL_ICONS[b.kind];
           return (
             <li key={b.id}>
-              <button type="button" onClick={notInDemo} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left">
+              <button type="button" onClick={() => openSheet({ kind: 'money', mode: 'pay', billId: b.id })} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left active:bg-card2">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card2">
                   <Icon size={19} />
                 </span>

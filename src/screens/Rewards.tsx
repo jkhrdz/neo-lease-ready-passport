@@ -26,7 +26,7 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
-import { useNotInDemo } from '../state/DemoContext';
+import { useDemo } from '../state/DemoContext';
 
 /** Partner tiles: neutral icons and colours only, never real brand logos. */
 type TileDef = { Icon: LucideIcon; bg: string; fg: string };
@@ -79,14 +79,15 @@ const CATEGORIES: { name: string; Icon: LucideIcon; color: string }[] = [
 ];
 
 export function Rewards() {
-  const notInDemo = useNotInDemo();
+  const { push, openSheet } = useDemo();
+  const info = (title: string, body: string) => () => openSheet({ kind: 'info', title, body });
 
   return (
     <div className="relative">
       {/* Title row */}
       <div className="flex items-center justify-between px-5 pb-4 pt-4">
         <h1 className="text-[28px] font-semibold tracking-tight">Rewards</h1>
-        <button type="button" onClick={notInDemo} className="flex h-[38px] items-center gap-2 rounded-full bg-white py-1 pl-1 pr-4 text-black">
+        <button type="button" onClick={info('Previewing rewards', 'You are previewing Neo Mastercard rewards. Partner offers apply to purchases made with a Neo Mastercard.')} className="flex h-[38px] items-center gap-2 rounded-full bg-white py-1 pl-1 pr-4 text-black">
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">neo</span>
           <span className="text-[15px]">Preview</span>
         </button>
@@ -101,7 +102,7 @@ export function Rewards() {
       <div className="px-5 pt-7">
         <h2 className="text-[22px] font-semibold">Neo Mastercard</h2>
 
-        <button type="button" onClick={notInDemo} className="mt-3 flex w-full items-center justify-between rounded-2xl bg-card px-4 py-4 text-left">
+        <button type="button" onClick={() => push('rewardsBalance')} className="mt-3 flex w-full items-center justify-between rounded-2xl bg-card px-4 py-4 text-left active:bg-card2">
           <span>
             <span className="block text-[26px] font-bold leading-none tracking-tight">neo</span>
             <span className="mt-1.5 block text-[13px] text-muted">Rewards Cash</span>
@@ -113,7 +114,7 @@ export function Rewards() {
           </span>
         </button>
 
-        <button type="button" onClick={notInDemo} className="mt-2.5 flex h-[58px] w-full items-center justify-between rounded-2xl bg-card px-4 text-left">
+        <button type="button" onClick={info('Boost Level', 'Your Boost Level grows as you use your Neo Mastercard with partners. Higher levels unlock better partner offers.')} className="mt-2.5 flex h-[58px] w-full items-center justify-between rounded-2xl bg-card px-4 text-left active:bg-card2">
           <span className="text-[16px]">Boost Level</span>
           <span className="flex items-center gap-1.5">
             <span className="h-[11px] w-[11px] rounded-full bg-[#5a5f66]" />
@@ -124,7 +125,7 @@ export function Rewards() {
 
         <div className="mt-8 flex items-center justify-between">
           <h2 className="text-[22px] font-semibold">Offers</h2>
-          <button type="button" onClick={notInDemo} aria-label="Map" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-card2">
+          <button type="button" onClick={info('Explore offers near you', 'Turn on location services to find partners near you on a map.')} aria-label="Map" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-card2">
             <MapIcon size={18} />
           </button>
         </div>
@@ -136,7 +137,7 @@ export function Rewards() {
           <div className="flex items-baseline justify-between px-5">
             <h3 className="text-[16.5px] font-medium">{row.title}</h3>
             {row.seeAll && (
-              <button type="button" onClick={notInDemo} className="text-[15px] text-link">
+              <button type="button" onClick={info(row.title, 'More partners in this collection appear here, updated every week.')} className="text-[15px] text-link">
                 See all
               </button>
             )}
@@ -146,7 +147,7 @@ export function Rewards() {
               <button
                 key={i}
                 type="button"
-                onClick={notInDemo}
+                onClick={info('Partner offer', 'Offer details and terms appear here. Offers apply to eligible purchases with a Neo Mastercard.')}
                 aria-label="Partner offer"
                 className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl ring-1 ring-white/10"
                 style={{ background: bg, color: fg }}
@@ -166,7 +167,7 @@ export function Rewards() {
             <button
               key={name}
               type="button"
-              onClick={notInDemo}
+              onClick={info(name, `Partners in  appear here, sorted by what is closest to you.`)}
               className="relative h-[58px] rounded-2xl bg-card px-3 pt-2.5 text-left text-[15px]"
             >
               {name}
@@ -180,7 +181,7 @@ export function Rewards() {
       <div className="pointer-events-none sticky bottom-3 mt-6 flex justify-center pb-1">
         <button
           type="button"
-          onClick={notInDemo}
+          onClick={info('Search', 'Search thousands of partners by name or category.')}
           className="pointer-events-auto flex h-[50px] items-center gap-2.5 rounded-full bg-white px-9 text-[16px] font-medium text-black shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
         >
           <Search size={20} strokeWidth={2.4} /> Search

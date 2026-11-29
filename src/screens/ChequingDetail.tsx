@@ -1,13 +1,29 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ChevronDown, Ellipsis, Plus, Wallet } from 'lucide-react';
-import { useDemo, useNotInDemo } from '../state/DemoContext';
+import { useDemo } from '../state/DemoContext';
+import type { SheetSpec } from '../state/sheets';
+import { ADD_FUNDS, MOVE_FUNDS } from './Accounts';
 import { chequing, money, plans } from '../data/content';
 import { chequingTxns } from '../state/demo';
 import { TxnRow } from '../components/TxnRow';
 
+const MORE: SheetSpec = {
+  kind: 'list',
+  title: 'Neo Chequing',
+  items: [
+    {
+      title: 'Account details',
+      sub: 'Institution, transit and account number',
+      open: { kind: 'info', title: 'Account details', rows: [{ label: 'Account', value: '•••• 4821' }, { label: 'Type', value: 'Chequing' }] },
+    },
+    { title: 'Statements', sub: 'Monthly PDF statements', open: { kind: 'info', title: 'Statements', rows: [{ label: 'November 2026', value: 'Available Dec 1' }, { label: 'October 2026', value: 'Ready' }] } },
+    { title: 'Direct deposit form', sub: 'Send to your employer', toast: 'Direct deposit form sent to your email' },
+  ],
+};
+
 export function ChequingDetail() {
   const { state, pop } = useDemo();
-  const notInDemo = useNotInDemo();
+  const { openSheet } = useDemo();
   const [details, setDetails] = useState(true);
 
   return (
@@ -16,7 +32,7 @@ export function ChequingDetail() {
         <button type="button" onClick={pop} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-card">
           <ArrowLeft size={22} />
         </button>
-        <button type="button" onClick={notInDemo} aria-label="More" className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
+        <button type="button" onClick={() => openSheet(MORE)} aria-label="More" className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
           <Ellipsis size={20} />
         </button>
       </div>
@@ -53,10 +69,10 @@ export function ChequingDetail() {
         )}
 
         <div className="mt-7 grid grid-cols-2 gap-3">
-          <button type="button" onClick={notInDemo} className="flex h-[48px] items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium text-black">
+          <button type="button" onClick={() => openSheet(ADD_FUNDS)} className="flex h-[48px] items-center justify-center gap-1.5 rounded-xl bg-white text-[15px] font-medium text-black">
             <Plus size={18} strokeWidth={2.6} /> Add funds
           </button>
-          <button type="button" onClick={notInDemo} className="h-[48px] rounded-xl bg-card2 text-[15px] font-medium">
+          <button type="button" onClick={() => openSheet(MOVE_FUNDS)} className="h-[48px] rounded-xl bg-card2 text-[15px] font-medium">
             Move funds
           </button>
         </div>
