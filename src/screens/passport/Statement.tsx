@@ -18,6 +18,9 @@ export function Statement() {
   const card = state.card;
   const plan = statementPlan(card?.limit ?? 300);
   const [pay, setPay] = useState(plan.pay);
+  const [payText, setPayText] = useState(String(plan.pay));
+  // One slider step = 1% of the limit ($3 on a $300 card), so reported card use moves 1% per step
+  const step = (card?.limit ?? 300) / 100;
 
   if (!card) return null;
 
@@ -84,20 +87,48 @@ export function Statement() {
             <>
               {/* What if */}
               <div className="mt-3 rounded-2xl bg-card px-4 py-4">
-                <div className="flex items-baseline justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <span className="text-[15px] font-medium">What if I pay</span>
-                  <span className="text-[18px] font-semibold tabular-nums">{cash(pay)}</span>
+                  {/* Type an exact amount; the slider below moves 1% of the limit at a time */}
+                  <label className="flex h-[40px] w-[120px] items-center gap-1 rounded-xl bg-card2 px-3 focus-within:ring-2 focus-within:ring-white/60">
+                    <span className="text-[17px] font-semibold text-muted">$</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={payText}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^0-9.]/g, '');
+                        const n = Number(raw);
+                        // Can't pay more than the balance: snap the box to it straight away
+                        if (raw !== '' && !Number.isNaN(n) && n > card.balance) {
+                          setPay(card.balance);
+                          setPayText(String(card.balance));
+                          return;
+                        }
+                        setPayText(raw);
+                        if (raw !== '' && !Number.isNaN(n)) setPay(Math.round(n * 100) / 100);
+                      }}
+                      onBlur={() => setPayText(String(pay))}
+                      aria-label="Exact payment amount"
+                      className="w-full bg-transparent text-right text-[17px] font-semibold tabular-nums text-fg outline-none"
+                    />
+                  </label>
                 </div>
                 <input
                   type="range"
                   min={0}
                   max={card.balance}
-                  step={5}
+                  step={step}
                   value={pay}
-                  onChange={(e) => setPay(Number(e.target.value))}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setPay(v);
+                    setPayText(String(v));
+                  }}
                   aria-label="Payment amount"
                   className="what-if mt-3 w-full"
                 />
+                <p className="text-[12.5px] text-faint">Each step is 1% of your limit ({cash(step)})</p>
                 <p className={`mt-2 text-[14px] ${band === 'under' ? 'text-done' : 'text-muted'}`}>
                   Reports {afterLabel}% card use, {bandText}
                 </p>
